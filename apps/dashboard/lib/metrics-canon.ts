@@ -1,7 +1,7 @@
 /**
  * Public-facing product facts for the landing metrics strip.
  *
- * Source of truth: docs/METRICS_CANONICAL.md (measured 2026-07-20, tip c0d5cd4).
+ * Source of truth: docs/METRICS_CANONICAL.md (measured 2026-12-23, tip 20f78e0).
  * Do not invent customer counts, ARR, or deployment counts here.
  */
 

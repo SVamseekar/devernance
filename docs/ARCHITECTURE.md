@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Devernance is a multi-tenant SaaS governance control plane. **Implemented stack:** Spring Boot 4.1.1 API + Next.js 16 dashboard + PostgreSQL (or H2 for local tests). Kafka is **not** required; the eval worker uses a durable DB claim queue.
+Devernance is a multi-tenant SaaS governance control plane. **Implemented stack:** Spring Boot 4 API + Next.js 16 dashboard + PostgreSQL (or H2 for local tests). Kafka is **not** required; the eval worker uses a durable DB claim queue.
 
 ```mermaid
 flowchart LR
@@ -57,6 +57,21 @@ Single deployable Spring Boot app under `os.assurance.eu.api`. Domain packages m
 | `regmonitor` | Polled regulatory change feed + impact hints |
 | `sector` | Sector packs SPI + insurance connector stubs |
 | `governance` | Policy-as-code manifests, runtime authorization (ALLOW / DENY / REVIEW), action approvals, drift reconciliation, signed evidence bundles; see [GOVERNANCE_PLATFORM.md](GOVERNANCE_PLATFORM.md) |
+| `account` | Workspace export, deletion and purge jobs, DPA acceptance |
+| `assessment` | Evidence applicability, exceptions and status rules |
+| `billing` | Plans, entitlements, Dodo subscriptions and webhooks, gate-run counters |
+| `conformity` | Assisted conformity dossiers (not certification) |
+| `corpus` | Pinned legal corpus: instruments, provisions, versions, force dates |
+| `demo` | Read-only live demo workspace and its cleanup |
+| `email` | Transactional email templates and senders |
+| `framework` | Framework crosswalks, questionnaire, GRC export, Australian automated-decision transparency pack |
+| `proposal` | Human-reviewed queue of control mapping proposals |
+| `publicclaims` | Public claims catalog and views |
+| `ops` | Production secrets guard, API rate limit, operator actuator filter, readiness endpoint |
+| `observability` | Metrics and Sentry defaults |
+| `net` | Public address policy (SSRF protection) |
+| `web` | Shared HTTP error advice |
+| `persistence` | Shared JPA converters |
 
 ### Dashboard (Next.js)
 
@@ -101,8 +116,8 @@ Append-only **hash-chained** ledger in PostgreSQL/H2 (`prev_event_hash`, `event_
 
 ## Backend stack (as shipped)
 
-- Spring Boot 4.1.1, Java 17, Tika 4.0.0, Spring Web, Spring Security (filter-level auth gate), Spring Data JPA
-- Flyway V1–V20 (+ postgres-only V4 pgvector)
+- Spring Boot 4, Java 17, Tika 4 (exact versions: `services/api/pom.xml`), Spring Web, Spring Security (filter-level auth gate), Spring Data JPA
+- Flyway V1–V33 (+ postgres-only V4 pgvector, V23.1 email index, V32.1 hybrid search)
 - PostgreSQL production path; H2 for default tests
 - Optional Redis is **not** required for core paths
 - Optional Kafka is **not** required (DB worker is enough)

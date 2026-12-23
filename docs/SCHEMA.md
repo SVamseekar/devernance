@@ -38,8 +38,9 @@ Schema as implemented by Flyway under `services/api/src/main/resources/db/migrat
 | V30 | API key scope (`RELEASE_GATE` for new keys, `FULL` for keys created earlier) |
 | V31 | drift resolution: note, actor and time for acknowledged and resolved drift events |
 | V32_1 | **postgres only** — hybrid evidence search: generated English `content_tsv` + GIN index and `content_lexemes`; dimension-free `embedding_vector` filled by trigger (vector parts skipped if pgvector missing) |
+| V33 | governance runtime: governance_resources, governance_decisions, governance_approvals, governance_observations |
 
-Canonical counts: `docs/METRICS_CANONICAL.md` (Flyway **V1–V20** + postgres V4); V21–V30 were added after that freeze.
+There is no V32 in the shared path. Canonical counts: `docs/METRICS_CANONICAL.md`.
 
 ---
 

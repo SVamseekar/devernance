@@ -84,7 +84,7 @@ Prove it end to end against a real API: `scripts/governance-e2e.sh`. Read
 | Layer | Technology |
 |---|---|
 | Dashboard + landing | **Next.js 16**, React 19, TypeScript, Tailwind CSS v4, TanStack Query, shadcn/ui |
-| API | **Spring Boot 4.1.1**, Java 17, **Tika 4.0.0**, Flyway **V1–V20** (+ postgres V4), Spring Data JPA |
+| API | **Spring Boot 4**, Java 17, **Tika 4**, Flyway **V1–V33** (+ postgres-only V4, V23.1, V32.1), Spring Data JPA |
 | Auth | Password JWT + refresh · API keys (`X-Api-Key`) · JWKS · Google/Microsoft OAuth **implemented** (prod smoke pending) |
 | Data | H2 (local default) or PostgreSQL (full-text BM25 + optional pgvector) |
 | Deploy | Site and dashboard on Cloudflare Workers; API via Docker Compose or host (Flyway on boot); Terraform skeleton in `infra/terraform/` |
@@ -121,7 +121,7 @@ See [`infra/README.md`](./infra/README.md) and [`docs/DEPLOYMENT.md`](./docs/DEP
 cd services/api
 mvn test
 mvn spring-boot:run
-# → http://localhost:8080  (Flyway through V20)
+# → http://localhost:8080  (Flyway through V33)
 ```
 
 Postgres profile:
@@ -201,7 +201,7 @@ See [`docs/ROADMAP.md`](./docs/ROADMAP.md) and [`docs/superpowers/plans/2026-07-
 - [`docs/GOVERNANCE_POLICY_REFERENCE.md`](./docs/GOVERNANCE_POLICY_REFERENCE.md) — manifest fields
 - [`docs/GOVERNANCE_CLI.md`](./docs/GOVERNANCE_CLI.md) — `devernance` CLI and Python SDK
 - [`docs/API.md`](./docs/API.md) — HTTP contract
-- [`docs/SCHEMA.md`](./docs/SCHEMA.md) — SQL tables (Flyway V1–V20)
+- [`docs/SCHEMA.md`](./docs/SCHEMA.md) — SQL tables (Flyway V1–V33)
 - [`docs/SECURITY.md`](./docs/SECURITY.md) — threat model
 - [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) — Docker, Cloudflare Workers + API host, migrations, rollback
 - [`docs/OPS.md`](./docs/OPS.md) — CI release gate + observability

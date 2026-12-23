@@ -33,7 +33,7 @@ Status: **Complete**.
 Status: **Complete** (production-hardened foundation).
 
 - Evidence document upload metadata: implemented.
-- Text extraction pipeline: Apache Tika 4.0.0 for uploaded files, with metadata fallback for provided text.
+- Text extraction pipeline: Apache Tika 4 for uploaded files, with metadata fallback for provided text.
 - Chunking and embedding: implemented with deterministic local embeddings (`local-hash`).
 - Embedding provider seam: implemented; postgres profile default `djl-sentence` (DJL + ONNX all-MiniLM-L6-v2).
 - Hybrid search: BM25 keywords + embedding similarity fused by reciprocal rank; on Postgres, keyword ranking runs in SQL (`db/postgresql/V32_1`) and meaning ranking runs in SQL only with pgvector, otherwise in the API; fusion always runs in the API. On H2 everything runs in memory. Sentence-aligned chunks; PDF chunks cite their page.
