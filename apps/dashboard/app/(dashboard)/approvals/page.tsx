@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterField } from "@/components/workspace-controls";
+
 import { ApprovalActionModal } from "@/components/approval-action-modal";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -70,7 +72,12 @@ export default function ApprovalsPage() {
 
   const systemNames = new Map(systemsList.map((system) => [system.id, system.name]));
   const myWorkflowIds = new Set(mineList.map((workflow) => workflow.id));
-  const otherItems = openList.filter((workflow) => !myWorkflowIds.has(workflow.id));
+  const [search, setSearch] = useState("");
+  const matches = (workflow: ApprovalWorkflow) =>
+    [systemNames.get(workflow.systemId), workflow.trigger, nextPendingStage(workflow)?.requiredRole]
+      .some(value => value?.replaceAll("_", " ").toLowerCase().includes(search.trim().toLowerCase()));
+  const assigned = mineList.filter(matches);
+  const otherItems = openList.filter(workflow => !myWorkflowIds.has(workflow.id) && matches(workflow));
 
   const action = useMutation({
     mutationFn: async ({
@@ -99,14 +106,15 @@ export default function ApprovalsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
       queryClient.invalidateQueries({ queryKey: ["workflow-notifications"] });
-      queryClient.invalidateQueries({ queryKey: ["audit"] });
+      queryClient.invalidateQueries({ queryKey: ["audit-events"] });
     },
   });
 
   const isLoading = mine.isLoading || open.isLoading || systems.isLoading;
 
   return (
-    <div className="space-y-6">
+    <div className="desk-surface approval-inbox">
+      {action.isError && <p role="alert" className="desk-note">Could not save the review. Refresh the queue and try again.</p>}
       {notificationList.length > 0 && (
         <section className="border border-border bg-card px-4 py-3">
           <div className="flex items-center gap-2">
@@ -129,31 +137,27 @@ export default function ApprovalsPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Awaiting your action
-        </h2>
+        <div className="desk-tools">
+          <h2>Your reviews ({assigned.length})</h2>
+          <FilterField label="Search systems or roles" value={search} onChange={setSearch}/>
+        </div>
         {isLoading ? (
           <p className="border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
             Loading approval queue...
           </p>
-        ) : mineList.length === 0 ? (
+        ) : assigned.length === 0 ? (
           <p className="border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
-            No stages require your review right now.
-            {openList.length > 0
-              ? ` ${openList.length} open workflow(s) are waiting on another role — see In progress below.`
-              : !mine.isError
-                ? " Open workflows appear when systems are registered or reclassified with a non-pass gate."
-                : ""}
+            {mine.isError ? "Could not load assigned reviews." : search ? "No assigned reviews match this search." : "You have no pending reviews."}
           </p>
         ) : (
           <div className="space-y-2">
-            {mineList.map((workflow) => {
+            {assigned.map((workflow) => {
               const activeStage = nextPendingStage(workflow);
               if (!activeStage) return null;
               return (
                 <div
                   key={workflow.id}
-                  className="flex items-center justify-between border border-border bg-card px-4 py-3"
+                  className="inbox-row"
                 >
                   <div className="flex items-center gap-3">
                     <ShieldCheck className="h-4 w-4 text-amber-500" />
@@ -204,12 +208,13 @@ export default function ApprovalsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          In progress
-        </h2>
+        <div className="desk-tools">
+          <h2>In progress ({otherItems.length})</h2>
+
+        </div>
         {otherItems.length === 0 ? (
           <p className="border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
-            No other workflows in progress.
+            {search ? "No workflows match this search." : "No other workflows in progress."}
           </p>
         ) : (
           <div className="space-y-2">
@@ -218,7 +223,7 @@ export default function ApprovalsPage() {
               return (
                 <div
                   key={workflow.id}
-                  className="flex items-center justify-between border border-border bg-muted/20 px-4 py-3"
+                  className="inbox-row"
                 >
                   <div>
                     <p className="text-sm font-medium text-foreground">
@@ -227,12 +232,12 @@ export default function ApprovalsPage() {
                     {activeStage && (
                       <p className="mt-0.5 text-[10px] text-muted-foreground">
                         {STAGE_LABELS[activeStage.stageType]} · waiting for{" "}
-                        {activeStage.requiredRole.replace(/_/g, " ")}
+                        {activeStage.requiredRole.replace(/_/g, " ").toLowerCase()}
                       </p>
                     )}
                   </div>
                   <span className="text-[10px] font-medium text-muted-foreground">
-                    {workflow.trigger.replace(/_/g, " ")}
+                    {workflow.trigger.replace(/_/g, " ").toLowerCase()}
                   </span>
                 </div>
               );

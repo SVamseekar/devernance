@@ -38,7 +38,7 @@ export function PricingTable({ plans = PLANS, header }: { plans?: PlanDisplay[];
     <div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         {header}
-        <div role="group" aria-label="Billing interval" className="inline-flex shrink-0 items-center gap-1 self-start rounded-xl border border-line bg-mist p-1 lg:self-end">
+        <div role="group" aria-label="Billing interval" className="inline-flex shrink-0 items-center gap-1 self-start lg:self-end">
           {(["monthly", "yearly"] as const).map((value) => (
             <button
               key={value}
@@ -53,13 +53,12 @@ export function PricingTable({ plans = PLANS, header }: { plans?: PlanDisplay[];
               {value === "monthly" ? "Monthly" : "Yearly"}
             </button>
           ))}
-          <span className="ml-1 rounded-lg bg-pass-soft px-2.5 py-1.5 text-xs font-semibold text-pass">2 months free</span>
+          <span className="ml-1 py-1.5 text-xs font-medium text-pass">2 months free</span>
         </div>
       </div>
 
-      <ul className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="plan-grid">
         {plans.map((plan) => {
-          const featured = plan.code === "TEAM";
           const amount = interval === "monthly" ? plan.monthly : plan.yearly;
           const action = cta(plan, interval);
           const limits = [
@@ -68,21 +67,10 @@ export function PricingTable({ plans = PLANS, header }: { plans?: PlanDisplay[];
             plan.gateRunsPerMonth === null ? "Unlimited gate runs" : `${plan.gateRunsPerMonth} gate runs / month`,
           ];
           return (
-            <li
-              key={plan.code}
-              className={cn(
-                "relative flex flex-col rounded-2xl border bg-white p-6",
-                featured ? "border-brand shadow-xl shadow-brand/10 ring-1 ring-brand" : "border-line",
-              )}
-            >
-              {featured ? (
-                <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-                  Most popular
-                </span>
-              ) : null}
+            <li key={plan.code}>
               <h2 className="text-lg font-bold text-ink">{plan.name}</h2>
               <p className="text-sm text-ink-muted">{blurb[plan.code]}</p>
-              <p className="mt-5 flex items-baseline gap-1.5">
+              <p className="mt-5 flex flex-wrap items-baseline gap-1.5">
                 <span className="text-4xl font-bold tracking-tight text-ink">{formatPrice(amount)}</span>
                 {amount !== null && amount > 0 ? (
                   <span className="text-sm text-ink-muted">per {interval === "monthly" ? "month" : "year"}</span>
@@ -108,7 +96,7 @@ export function PricingTable({ plans = PLANS, header }: { plans?: PlanDisplay[];
               </ul>
               {plan.features.some((f) => !f.available) ? (
                 <div className="mt-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Coming soon</p>
+                  <p className="text-xs font-semibold text-ink-muted">Coming soon</p>
                   <ul className="mt-2 space-y-1.5 text-xs text-ink-muted">
                     {plan.features
                       .filter((f) => !f.available)

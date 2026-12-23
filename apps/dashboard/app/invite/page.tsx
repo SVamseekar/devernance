@@ -2,7 +2,8 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { AuthCard } from "@/components/auth/auth-card";
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site-config";
 
@@ -53,36 +54,35 @@ function InviteForm() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16">
-      <p className="text-sm text-muted-foreground">
-        <Link href="/login">← Sign in</Link>
-      </p>
-      <h1 className="font-heading mt-4 text-2xl font-semibold">Accept workspace invite</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{siteConfig.name}</p>
-      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+    <AuthCard title="Accept workspace invite" description={siteConfig.name}>
+      {token && !preview && !error && <p role="status">Checking your invitation…</p>}
+      {preview?.accepted && <p>This invitation has already been accepted. Sign in to open your workspace.</p>}
+      {preview?.expired && !preview.accepted && <p>This invitation has expired. Ask your workspace admin for a new link.</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       {preview && !preview.expired && !preview.accepted && (
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <p className="text-sm">
             {preview.email} · {preview.role} · {preview.tenantName}
           </p>
-          <label className="block text-sm">
-            Password (12+ characters)
-            <input
-              type="password"
+          <div className="space-y-1.5">
+            <label htmlFor="password" className="block text-sm font-medium">Password (12+ characters)</label>
+            <PasswordField
+              id="password"
+              disabled={busy}
+              autoComplete="new-password"
               minLength={12}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
             />
-          </label>
+          </div>
           <Button type="submit" disabled={busy || password.length < 12}>
             {busy ? "Saving…" : "Join workspace"}
           </Button>
         </form>
       )}
-      {!token && <p className="mt-4 text-sm">Missing invite token.</p>}
-    </main>
+      {!token && <p className="mt-4 text-sm">Open the link in your invitation email to join a workspace.</p>}
+    </AuthCard>
   );
 }
 

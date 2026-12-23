@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.core.env.Environment;
+import os.assurance.eu.api.control.ControlService;
 import os.assurance.eu.api.eval.EvalDataset;
 import static os.assurance.eu.api.tenant.ApiKeyHasher.sha256Hex;
 import os.assurance.eu.api.eval.EvalDatasetEntity;
@@ -49,6 +50,7 @@ public class BootstrapData implements CommandLineRunner {
   private final ApprovalWorkflowRepository approvalWorkflows;
   private final Environment environment;
   private final TenantContext tenantContext;
+  private final ControlService controlService;
   private final boolean seedDemoUsers;
   private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
 
@@ -64,6 +66,7 @@ public class BootstrapData implements CommandLineRunner {
       ApprovalWorkflowRepository approvalWorkflows,
       Environment environment,
       TenantContext tenantContext,
+      ControlService controlService,
       @org.springframework.beans.factory.annotation.Value("${assurance.bootstrap.seed-demo-users:false}")
       boolean seedDemoUsers) {
     this.tenants = tenants;
@@ -77,6 +80,7 @@ public class BootstrapData implements CommandLineRunner {
     this.approvalWorkflows = approvalWorkflows;
     this.environment = environment;
     this.tenantContext = tenantContext;
+    this.controlService = controlService;
     this.seedDemoUsers = seedDemoUsers;
   }
 
@@ -85,6 +89,8 @@ public class BootstrapData implements CommandLineRunner {
   public void run(String... args) {
     tenantContext.setOverrides(TenantContext.DEFAULT_TENANT_ID, TenantContext.SYSTEM_USER_ID);
     try {
+      // Concurrent readiness reads must not race to insert the initial catalog.
+      controlService.ensureCatalogSeeded();
       seedBootstrapData();
     } finally {
       tenantContext.clearOverrides();

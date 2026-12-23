@@ -73,8 +73,8 @@ export default async function ProvisionPage({ params }: Params) {
           <p className="mt-5 flex flex-wrap items-center gap-2 text-sm">
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                inForce ? "bg-pass-soft text-pass" : "bg-review-soft text-review",
+                "font-semibold",
+                inForce ? "text-pass" : "text-review",
               )}
             >
               {inForce ? "Applies now" : "Upcoming"}
@@ -85,13 +85,13 @@ export default async function ProvisionPage({ params }: Params) {
             </span>
           </p>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div className="space-y-10">
-              <figure className="rounded-2xl border border-line bg-white p-6 sm:p-8">
-                <blockquote className="border-l-4 border-brand pl-5 text-lg leading-relaxed text-ink">
+              <figure className="border-y border-line py-8">
+                <blockquote className="text-xl sm:text-2xl leading-relaxed text-ink">
                   {p.excerpt}
                 </blockquote>
-                <figcaption className="mt-5 space-y-1 text-xs text-ink-muted">
+                <figcaption className="mt-6 space-y-2 text-xs leading-relaxed text-ink-muted">
                   <p>
                     {p.label}
                     {p.slug.startsWith("article-") ? ", paragraph 1" : ", opening"}. Regulation (EU) 2024/1689,
@@ -139,14 +139,14 @@ export default async function ProvisionPage({ params }: Params) {
                 <p className="mt-4 text-ink/85">{guide.gate}</p>
               </section>
 
-              <p className="rounded-xl border border-line bg-white p-4 text-sm text-ink-muted">
+              <p className="border-t border-line pt-5 text-sm text-ink-muted">
                 This page shows an excerpt of the law and the evidence teams commonly keep for it. It is not legal advice
                 and does not say whether your system complies. Read the full text and take legal advice for your case.
               </p>
             </div>
 
             <aside className="space-y-6">
-              <div className="rounded-2xl border border-line bg-white p-6">
+              <div className="border-t border-line pt-6">
                 <h2 className="font-semibold text-ink">Does this apply to your system?</h2>
                 <p className="mt-2 text-sm text-ink-muted">
                   Answer a short questionnaire. No sign-in, nothing stored.
@@ -158,13 +158,13 @@ export default async function ProvisionPage({ params }: Params) {
                   Run the free AI Act check
                 </Link>
               </div>
-              <nav aria-label="Other provisions" className="rounded-2xl border border-line bg-white p-6">
+              <nav aria-label="Other provisions" className="border-t border-line pt-6">
                 <h2 className="font-semibold text-ink">Other provisions</h2>
-                <ul className="mt-3 space-y-2 text-sm">
+                <ul className="mt-3 divide-y divide-line text-sm">
                   {related.map((x) => (
                     <li key={x.slug}>
-                      <Link href={`/eu-ai-act/${x.slug}`} className="text-ink/85 hover:text-brand">
-                        <span className="font-medium text-ink">{x.label}</span> · {x.title}
+                      <Link href={`/eu-ai-act/${x.slug}`} className="block py-3 text-ink-muted hover:text-brand hover:underline">
+                        <span className="block font-medium text-ink">{x.label}</span> {x.title}
                       </Link>
                     </li>
                   ))}

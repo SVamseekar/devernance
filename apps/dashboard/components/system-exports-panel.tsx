@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import { SYSTEM_EXPORTS, type SystemExportKind } from "@/lib/export-view";
@@ -23,11 +24,11 @@ export function SystemExportsPanel({ systemId }: { systemId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border">
       {SYSTEM_EXPORTS.map((item) => {
         const state = states[item.kind] ?? { status: "idle" };
         return (
-          <div key={item.kind} className="rounded-lg border border-border bg-muted/20 p-3 text-xs">
+          <div key={item.kind} className="py-5 first:pt-0 text-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-foreground">{item.label}</p>
@@ -37,9 +38,9 @@ export function SystemExportsPanel({ systemId }: { systemId: string }) {
                 type="button"
                 onClick={() => download(item.kind)}
                 disabled={state.status === "working"}
-                className="shrink-0 rounded-md border border-border bg-background px-3 py-1.5 font-medium text-foreground hover:bg-muted disabled:opacity-60"
+                className="inline-flex items-center gap-2 shrink-0 rounded-md border border-border bg-background px-3 py-1.5 font-medium text-foreground hover:bg-muted disabled:opacity-60"
               >
-                {state.status === "working" ? "Preparing…" : item.button}
+                <Download size={16}/>{state.status === "working" ? "Preparing…" : item.button}
               </button>
             </div>
             <p className="mt-2 text-muted-foreground" role="status" aria-live="polite">

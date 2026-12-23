@@ -40,7 +40,7 @@ export function BlogCover({ post, className, priority }: { post: BlogPost; class
 /** Storyboard frame 11. */
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-xl hover:shadow-navy-950/5">
+    <article className="story group relative">
       <BlogCover post={post} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand">{categoryLabel[post.category]}</p>

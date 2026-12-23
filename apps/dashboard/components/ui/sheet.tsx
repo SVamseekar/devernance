@@ -17,7 +17,7 @@ export function Sheet({ isOpen, onClose, title, description, children }: SheetPr
   // Close on Escape key
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose();
     }
     if (isOpen) {
       window.addEventListener("keydown", handleKeyDown);
@@ -43,7 +43,7 @@ export function Sheet({ isOpen, onClose, title, description, children }: SheetPr
       />
 
       {/* Sheet Content Panel */}
-      <div className="relative w-full max-w-lg h-full bg-card border-l border-border shadow-2xl flex flex-col z-10 animate-[slide-in-right_0.25s_ease-out] overflow-hidden">
+      <div className="dashboard-sheet relative w-full max-w-lg h-full bg-card border-l border-border shadow-2xl flex flex-col z-10 animate-[slide-in-right_0.25s_ease-out] overflow-hidden">
         {/* Header */}
         <div className="flex items-start justify-between px-6 py-5 border-b border-border flex-shrink-0">
           <div>

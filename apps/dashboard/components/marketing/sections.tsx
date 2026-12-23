@@ -66,7 +66,7 @@ export const productFeatures: Feature[] = [
 /** Storyboard frame 02: icon grid under the product screenshot. */
 export function FeatureGrid({ features = productFeatures }: { features?: Feature[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+    <ul className="feature-directory">
       {features.map((f) => {
         const inner = (
           <>
@@ -160,14 +160,14 @@ export function FrameworkList() {
 
 /** Closing call to action for conversion pages: one compact strip, text left and actions right. */
 export function CtaBand({
-  title = "Before AI ships, prove it is ready.",
-  description = "Free plan, no card. Gate your first AI system in CI today, or explore the live demo workspace.",
+  title = "Check your first AI release.",
+  description = "Connect a pipeline for free or explore the sample workspace.",
 }: {
   title?: string;
   description?: string;
 }) {
   return (
-    <Band tone="dark" className="mk-night border-t border-white/10">
+    <Band tone="dark" className="site-end border-t border-white/10">
       <Container className="flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl">
           <h2 className="text-2xl font-bold tracking-tight text-balance text-white sm:text-3xl">{title}</h2>

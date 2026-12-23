@@ -1,44 +1,58 @@
 import { ExternalLink } from "lucide-react";
 
 import { DEADLINES, daysUntil, deadlineStatus, formatDeadlineDate, type Deadline } from "@/lib/deadlines";
-import { cn } from "@/lib/utils";
 
-/**
- * Every regulatory date as "law · label · date · Applies now / In N days", each with its official source.
- * Rendered on the server; pages that show it revalidate daily so "In N days" stays current.
- */
-export function DeadlineStrip({ deadlines = DEADLINES, today = new Date() }: { deadlines?: Deadline[]; today?: Date }) {
+type Props = {
+  deadlines?: Deadline[];
+  today?: Date;
+  showCheckedDate?: boolean;
+};
+
+/** Server rendered. Pages showing relative dates revalidate daily. */
+export function DeadlineStrip({ deadlines = DEADLINES, today = new Date(), showCheckedDate }: Props) {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {deadlines.map((d) => {
-        const now = deadlineStatus(d, today) === "applies-now";
-        return (
-          <li key={d.id} className="flex flex-col rounded-xl border border-line bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{d.law}</span>
-              <span
-                className={cn(
-                  "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                  now ? "bg-review-soft text-review" : "bg-brand-soft text-brand",
-                )}
-              >
-                {now ? "Applies now" : `In ${daysUntil(d, today)} days`}
-              </span>
-            </div>
-            <p className="mt-2 text-sm font-semibold text-ink">{d.label}</p>
-            <p className="text-sm text-ink-muted">{formatDeadlineDate(d.date)}</p>
-            <a
-              href={d.source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-            >
-              {d.source.title}
-              <ExternalLink className="h-3 w-3" aria-label="(opens in a new tab)" />
-            </a>
-          </li>
-        );
-      })}
-    </ol>
+    <table aria-label="Regulatory deadlines" className="deadline-calendar w-full text-left text-ink">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">What applies</th>
+          <th scope="col">Official source</th>
+        </tr>
+      </thead>
+      <tbody>
+        {deadlines.map((d) => {
+          const active = deadlineStatus(d, today) === "applies-now";
+          const days = daysUntil(d, today);
+          return (
+            <tr key={d.id}>
+              <th scope="row">
+                <time dateTime={d.date} className="text-xl font-medium tracking-tight tabular-nums">
+                  {formatDeadlineDate(d.date)}
+                </time>
+                <span className={active ? "block text-xs text-ink-muted" : "block text-xs font-medium text-brand"}>
+                  {active ? "Applies now" : `In ${days} ${days === 1 ? "day" : "days"}`}
+                </span>
+              </th>
+              <td>
+                <strong className="font-medium">{d.law}</strong>
+                <span className="mt-1 block max-w-prose leading-relaxed text-ink-muted">{d.label}</span>
+              </td>
+              <td>
+                <a
+                  href={d.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-baseline gap-2 text-xs font-medium text-brand hover:underline"
+                >
+                  {d.source.title}
+                  <ExternalLink className="size-3.5 shrink-0" aria-label="(opens in a new tab)" />
+                </a>
+                {showCheckedDate && <p className="mt-1 text-xs text-ink-muted">Checked {formatDeadlineDate(d.source.retrieved)}</p>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

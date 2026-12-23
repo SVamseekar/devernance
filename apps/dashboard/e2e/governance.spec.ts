@@ -34,8 +34,8 @@ test("sign-off, eval reporting and drift closure follow separation of duties", a
   await page.getByLabel(/^model version$/i).fill("2024-07-18");
   await page.getByLabel(/data sources/i).fill("Health declaration, Medical reports");
   await page.getByLabel(/people affected/i).fill("Applicants, Underwriters");
-  await page.getByRole("button", { name: /next/i }).click();
-  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /^next/i }).click();
+  await page.getByRole("button", { name: /^next/i }).click();
   await page.getByRole("button", { name: /register system/i }).click();
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   // Registration hands over to the obligation-map wizard; close it to get back to the registry.

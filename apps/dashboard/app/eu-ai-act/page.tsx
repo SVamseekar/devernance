@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
+import { DeadlineStrip } from "@/components/marketing/deadline-strip";
 import { MarketingPageShell } from "@/components/landing/marketing-page-shell";
 import { EuFlag } from "@/components/marketing/brand-icons";
 import {
@@ -26,12 +27,11 @@ import {
   TextLink,
 } from "@/components/marketing/primitives";
 import { CtaBand, FrameworkList } from "@/components/marketing/sections";
-import { DEADLINES, daysUntil, deadlineStatus, formatDeadlineDate } from "@/lib/deadlines";
+import { DEADLINES, formatDeadlineDate } from "@/lib/deadlines";
 import { PROVISIONS } from "@/lib/eu-ai-act-provisions";
 import { marketingMedia } from "@/lib/marketing-media";
 import { marketingMetadata, webPageJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
-import { cn } from "@/lib/utils";
 
 const title = "EU AI Act";
 const description =
@@ -92,7 +92,7 @@ export default function EuAiActPage() {
             <div className="space-y-6">
               <PhotoSlot
                 slot={marketingMedia.euFlag}
-                className="aspect-[4/5] rounded-2xl shadow-lg shadow-navy-900/10"
+                className="aspect-video rounded-xl"
                 sizes="(min-width: 1024px) 30vw, 100vw"
                 fallback={
                   <div
@@ -103,7 +103,7 @@ export default function EuAiActPage() {
                   </div>
                 }
               />
-              <div className="rounded-2xl border border-line bg-white p-6">
+              <div className="border-t border-line pt-6">
                 <p className="font-semibold text-ink">EU AI Act</p>
                 <p className="mt-1 text-sm text-ink-muted">
                   Regulation (EU) 2024/1689
@@ -131,7 +131,7 @@ export default function EuAiActPage() {
               <ul className="grid content-start gap-7">
                 {capabilities.map((c) => (
                   <li key={c.title} className="flex gap-4">
-                    <IconTile icon={c.icon} className="bg-white text-brand shadow-sm ring-1 ring-brand/15" />
+                    <IconTile icon={c.icon} className="text-brand" />
                     <div>
                       <h2 className="font-semibold text-ink">{c.title}</h2>
                       <p className="mt-1 text-sm text-ink-muted">{c.body}</p>
@@ -139,7 +139,7 @@ export default function EuAiActPage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-10 flex gap-3 rounded-2xl border border-brand/15 bg-brand-soft p-6">
+              <div className="mt-10 flex gap-3 border-t border-line pt-6">
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
                 <div className="text-sm">
                   <p className="font-semibold text-ink">We do not provide legal advice or certification.</p>
@@ -162,33 +162,9 @@ export default function EuAiActPage() {
             title="Dates that matter for AI features."
             description="Each date links to its source. Dates reflect the Digital Omnibus on AI."
           />
-          <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {DEADLINES.filter((d) => d.region === "EU").map((d) => {
-              const now = deadlineStatus(d, today) === "applies-now";
-              return (
-                <li key={d.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
-                  <span
-                    className={cn(
-                      "self-start rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      now ? "bg-review-soft text-review" : "bg-brand-soft text-brand",
-                    )}
-                  >
-                    {now ? "Applies now" : `In ${daysUntil(d, today)} days`}
-                  </span>
-                  <p className="mt-4 text-2xl font-bold tracking-tight text-ink">{formatDeadlineDate(d.date)}</p>
-                  <p className="mt-1 flex-1 text-sm text-ink/85">{d.label}</p>
-                  <a
-                    href={d.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 text-xs font-medium text-brand hover:underline"
-                  >
-                    {d.source.title}
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="mt-10">
+            <DeadlineStrip deadlines={DEADLINES.filter((d) => d.region === "EU")} today={today} />
+          </div>
         </Container>
       </Band>
 
@@ -200,16 +176,16 @@ export default function EuAiActPage() {
             title="The provisions AI teams ask about most."
             description="Each guide quotes the official text, says when it applies, and lists the evidence that usually supports it."
           />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 divide-y divide-line border-y border-line">
             {PROVISIONS.map((p) => (
               <li key={p.slug}>
                 <Link
                   href={`/eu-ai-act/${p.slug}`}
-                  className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand"
+                  className="group grid items-baseline gap-1 py-5 md:grid-cols-[10rem_1fr_12rem] md:gap-6"
                 >
                   <span className="text-sm font-semibold text-brand">{p.label}</span>
-                  <span className="mt-1 flex-1 text-sm font-medium text-ink">{p.title}</span>
-                  <span className="mt-3 text-xs text-ink-muted">
+                  <span className="text-lg font-medium tracking-tight text-ink group-hover:text-brand group-hover:underline">{p.title}</span>
+                  <span className="text-sm text-ink-muted md:text-right">
                     {p.forceStatus === "IN_FORCE" ? "Applies now" : `From ${formatDeadlineDate(p.forceFrom)}`}
                   </span>
                 </Link>
@@ -235,7 +211,7 @@ export default function EuAiActPage() {
                 </TextLink>
               </div>
             </div>
-            <div className="rounded-2xl border border-line bg-white p-6">
+            <div className="border-t border-line pt-6">
               <h3 className="font-semibold text-ink">Regulatory sources</h3>
               <div className="mt-2">
                 <FrameworkList />

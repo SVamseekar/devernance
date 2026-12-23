@@ -1,111 +1,92 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { SystemCard } from "@/components/system-card";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Check, Plus, Search } from "lucide-react";
+import { SystemWorkspace } from "@/components/details-sheets";
 import { ReleaseGateTable } from "@/components/release-gate-table";
 import { useDashboard } from "@/context/dashboard-context";
 import { RegisterSystemModal } from "@/components/register-system-modal";
 import { ObligationMapWizard } from "@/components/obligation-map-wizard";
-import { Button } from "@/components/ui/button";
-import { Plus, Scale } from "lucide-react";
-import Link from "next/link";
 import { isPublicClaimsSystem } from "@/lib/public-claims";
+import { useSystems } from "@/hooks/use-systems";
+import { useExportSelection } from "@/components/dashboard-frame";
+import { SystemPicker, ViewSwitch } from "@/components/workspace-controls";
 
 export default function SystemsPage() {
-  const { allSystems } = useDashboard();
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [obligationSystemId, setObligationSystemId] = useState<string | null>(null);
+  return <Suspense fallback="Loading systems…"><Registry/></Suspense>;
+}
 
-  const obligationSystem = allSystems.find((s) => s.id === obligationSystemId) ?? null;
+function Registry() {
+  const { allSystems: systems, allAudits } = useDashboard();
+  const registry = useSystems();
+  const [register, setRegister] = useState(false);
+  const [wizard, setWizard] = useState("");
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<"registry" | "gates">("registry");
+  const picked = useSearchParams().get("systemId");
+  const matches = systems.filter(s => [s.name, s.owner, s.vendorName, s.modelName]
+    .some(text => text?.toLowerCase().includes(query.trim().toLowerCase())));
+  const current = matches.find(s => s.id === picked) ?? matches[0];
+  const created = systems.find(s => s.id === wizard);
+  useExportSelection(view === "registry" ? current?.id ?? "" : "");
+
+  function select(id: string) {
+    window.history.replaceState(null, "", "/systems?systemId=" + encodeURIComponent(id));
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/15 px-4 py-3">
-        <p className="text-[11px] font-semibold text-foreground mb-0.5">
-          Assisted obligation determination
-        </p>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Open a system and run the obligation map wizard for a{" "}
-          <strong className="font-semibold text-foreground">suggested applicability / obligation map</strong>
-          {" "}(ruleset v2 includes Art. 5 screens and Art. 50). Not legal advice; requires human
-          legal review. Export Evgraph JSON from a system card for{" "}
-          <code className="text-[10px]">evgraph scan-promotion --gate</code> — the library is not
-          bundled in this app.
-        </p>
-        {allSystems.some(isPublicClaimsSystem) && (
-          <p className="text-[10px] text-muted-foreground leading-relaxed mt-2">
-            Named EU firms in this registry are{" "}
-            <Link href="/public-claims" className="text-primary underline">
-              public-claims teasers
-            </Link>
-            , not customers.
-          </p>
-        )}
-        {allSystems.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {allSystems.slice(0, 4).map((system) => (
-              <Button
-                key={system.id}
-                size="sm"
-                variant="outline"
-                className="h-7 text-[10px]"
-                onClick={() => setObligationSystemId(system.id)}
-              >
-                <Scale className="w-3 h-3 mr-1" />
-                {system.name}
-              </Button>
-            ))}
-          </div>
-        )}
+    <div className="cc-content registry">
+      <div className="workspace-bar registry-tools">
+        <ViewSwitch label="Registry view" options={[["registry","Registry"],["gates","Release gates"]]}
+          value={view} onChange={setView}/>
+        {!register && <button className="cc-btn cc-primary" onClick={() => setRegister(true)}>
+          <Plus size={18}/>Register System
+        </button>}
       </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        {/* Dash-border Register Card */}
-        <div
-          onClick={() => setIsRegisterOpen(true)}
-          className="rounded-xl border border-dashed border-border p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/40 hover:border-primary/40 hover:shadow-xs transition-all min-h-36 group bg-muted/10"
-        >
-          <div className="w-9 h-9 rounded-full bg-primary/15 group-hover:bg-primary/25 flex items-center justify-center transition-colors shrink-0">
-            <Plus className="w-4 h-4 text-primary" />
-          </div>
-          <span className="text-xs font-semibold mt-2.5 text-foreground leading-none">Register System</span>
-          <span className="text-[10px] text-muted-foreground mt-1.5 leading-normal max-w-40">
-            Run EU AI Act risk questionnaire & obligation mapping
-          </span>
-        </div>
-
-        {allSystems.map((system) => (
-          <SystemCard key={system.id} system={system} />
-        ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Release Gate</CardTitle>
-          <CardDescription>
-            Combined compliance evidence, eval regression, data drift, and human oversight.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ReleaseGateTable systems={allSystems} />
-        </CardContent>
-      </Card>
-
-      <RegisterSystemModal
-        isOpen={isRegisterOpen}
-        onClose={() => setIsRegisterOpen(false)}
-        onRegistered={(id) => setObligationSystemId(id)}
-      />
-
-      {obligationSystem && (
-        <ObligationMapWizard
-          isOpen={obligationSystemId !== null}
-          onClose={() => setObligationSystemId(null)}
-          systemId={obligationSystem.id}
-          systemName={obligationSystem.name}
-        />
+      {systems.some(isPublicClaimsSystem) && (
+        <p>Named EU firms are <Link href="/public-claims" className="underline">public examples</Link> and have no customer relationship with Devernance.</p>
       )}
+      <div className={view === "registry" ? "registry-layout" : "grid gap-4 min-w-0"}>
+        <div className="registry-index cc-panel">
+          <label className="registry-search">
+            <Search size={18}/>
+            <input type="search" aria-label="Search systems" value={query} placeholder="Search systems or owners"
+              onChange={e => setQuery(e.target.value)}/>
+          </label>
+          {view === "registry" && !!current && <>
+            <div className="registry-list" role="group" aria-label="Registered systems">
+              {matches.map(s => (
+                <h3 key={s.id} aria-label={s.name}>
+                  <button aria-pressed={current.id === s.id} onClick={() => select(s.id)}>
+                    <strong>{s.name}</strong>
+                    <span>{s.owner}</span>
+                    {current.id === s.id && <Check aria-hidden="true" size={18} strokeWidth={2.2}/>}
+                  </button>
+                </h3>
+              ))}
+            </div>
+            <SystemPicker systems={matches} value={current.id} onChange={select}/>
+          </>}
+        </div>
+        {!current ? (
+          <div className="cc-panel p-6" role="status">
+            {registry.isPending ? "Loading systems…" : registry.isError ? "Could not load systems. Refresh to try again." :
+              systems.length ? <button onClick={() => setQuery("")}>No matches. <u>Clear search</u></button>
+              : "Register your first AI system to assess its risk and track release decisions."}
+          </div>
+        ) : view === "registry" ? (
+          <article aria-label={current.name} className="cc-panel">
+            <SystemWorkspace key={current.id} system={current} auditEvents={allAudits}/>
+          </article>
+        ) : (
+          <section className="cc-panel p-5"><ReleaseGateTable systems={matches}/></section>
+        )}
+      </div>
+      {register && <RegisterSystemModal isOpen onClose={() => setRegister(false)}
+        onRegistered={id => {setQuery(""); setView("registry"); select(id); setWizard(id);}}/>}
+      {created && <ObligationMapWizard isOpen onClose={() => setWizard("")} systemId={created.id} systemName={created.name}/>}
     </div>
   );
 }

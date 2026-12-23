@@ -194,8 +194,11 @@ test.describe("public site", () => {
     }
     await form.getByRole("button", { name: "Check my AI system" }).click();
     await expect(page.getByText("Likely high-risk")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Applicability result" })).toBeFocused();
     await expect(page.getByText("not legal advice").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Start free/ }).last()).toHaveAttribute("href", "/signup");
+    await selects.first().selectOption("");
+    await expect(page.getByText("Likely high-risk")).toHaveCount(0);
   });
 
   test("the deadline calendar downloads an .ics file", async ({ page }) => {

@@ -80,8 +80,8 @@ export default function PricingPage() {
               <PageHeader
                 tone="light"
                 eyebrow="Pricing"
-                title="Simple, transparent pricing."
-                description="Start free, scale as you grow. No hidden fees."
+                title="Choose a plan"
+                description="Compare system limits, editor seats and monthly gate runs."
               />
             }
           />

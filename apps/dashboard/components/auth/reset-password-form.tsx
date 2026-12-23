@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-import { AuthCard, FormError, authInputClassName } from "@/components/auth/auth-card";
+import { AuthCard, FormError } from "@/components/auth/auth-card";
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { passwordProblem } from "@/lib/auth-forms";
 
@@ -69,9 +70,8 @@ export function ResetPasswordForm() {
           <label htmlFor="password" className="text-sm font-medium">
             New password (12+ characters)
           </label>
-          <input
+          <PasswordField
             id="password"
-            type="password"
             autoComplete="new-password"
             required
             minLength={12}
@@ -79,22 +79,19 @@ export function ResetPasswordForm() {
             disabled={busy}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={authInputClassName}
           />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="confirm" className="text-sm font-medium">
             Confirm new password
           </label>
-          <input
+          <PasswordField
             id="confirm"
-            type="password"
             autoComplete="new-password"
             required
             disabled={busy}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className={authInputClassName}
           />
         </div>
         <Button type="submit" size="lg" disabled={busy} className="h-11 w-full gap-2">

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ViewSwitch } from "./workspace-controls";
+import { SystemSummary } from "./system-card";
 import { Sheet } from "./ui/sheet";
 import { ApprovalWorkflowPanel } from "./approval-workflow";
 import { isLiveEntityId } from "@/lib/ids";
 import { obligationSignals, type ObligationSignalStatus } from "@/lib/obligation-signals";
-import { RiskBadge } from "./risk-badge";
-import { DecisionBadge } from "./decision-badge";
-import { normaliseDecision, cn, formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import type { AiSystem, DataContract, DriftEvent, AuditEvent } from "@/lib/types";
 import { useDashboard } from "@/context/dashboard-context";
 import { isPublicClaimsSystem, publicClaimsSlug } from "@/lib/public-claims";
@@ -26,10 +26,8 @@ import {
   CheckCircle2,
   FileText,
   Clock,
-  Database,
   Calendar,
   Activity,
-  Layers,
   FileSpreadsheet,
   Scale,
   Download,
@@ -50,15 +48,31 @@ interface SystemDetailsSheetProps {
 }
 
 export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: SystemDetailsSheetProps) {
-  const [activeTab, setActiveTab] = useState<"details" | "signoff" | "frameworks" | "approval">("details");
+  if (!system || !isOpen) return null;
+  return (
+    <Sheet isOpen={isOpen} onClose={onClose} title={system.name}>
+      <SystemWorkspace key={system.id} system={system} auditEvents={auditEvents} inSheet />
+    </Sheet>
+  );
+}
+
+const views = [["details", "Details"], ["signoff", "Sign-off"], ["frameworks", "Frameworks"],
+  ["approval", "Approval"], ["exports", "Exports"]] as const;
+
+export function SystemWorkspace({ system, auditEvents, inSheet = false }: {
+  system: AiSystem;
+  auditEvents: AuditEvent[];
+  inSheet?: boolean;
+}) {
+  const [activeTab, setActiveTab] = useState<typeof views[number][0]>("details");
   const [obligationWizardOpen, setObligationWizardOpen] = useState(false);
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: api.me, retry: false, staleTime: 5 * 60_000 });
-  const systemId = system?.id ?? null;
+  const systemId = system.id;
   const workflowsQuery = useQuery({
     queryKey: ["workflows", "system", systemId],
     queryFn: () => api.workflows.list(systemId as string),
-    enabled: isOpen && isLiveEntityId(systemId),
+    enabled: isLiveEntityId(systemId),
   });
   const stageAction = useMutation({
     mutationFn: ({
@@ -86,12 +100,12 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
     },
   });
 
-  if (!system) return null;
+
 
   const workflows = workflowsQuery.data ?? [];
   const activeWorkflow = workflows.find((w) => w.status === "OPEN") ?? null;
 
-  const decision = normaliseDecision(system.releaseDecision);
+
   const systemAudits = auditEvents
     .filter((e) => e.systemId === system.id)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -99,66 +113,12 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
   const obligations = obligationSignals(system);
 
   return (
-    <Sheet
-      isOpen={isOpen}
-      onClose={onClose}
-      title={system.name}
-      description={`Owned by ${system.owner} · Registered in region: ${system.deploymentRegion}`}
-    >
-      <div className="flex gap-1 bg-muted/40 rounded-lg p-1 border border-border">
-        <button
-          onClick={() => setActiveTab("details")}
-          className={cn(
-            "flex-1 text-xs py-1.5 rounded-md font-medium transition-colors",
-            activeTab === "details"
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Details
-        </button>
-        {isLiveEntityId(system.id) && (
-          <button
-            onClick={() => setActiveTab("signoff")}
-            className={cn(
-              "flex-1 text-xs py-1.5 rounded-md font-medium transition-colors",
-              activeTab === "signoff"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Sign-off
-          </button>
-        )}
-        <button
-          onClick={() => setActiveTab("frameworks")}
-          className={cn(
-            "flex-1 text-xs py-1.5 rounded-md font-medium transition-colors",
-            activeTab === "frameworks"
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Frameworks
-        </button>
-        <button
-          onClick={() => setActiveTab("approval")}
-          className={cn(
-            "flex-1 text-xs py-1.5 rounded-md font-medium transition-colors",
-            activeTab === "approval"
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          Approval
-          {activeWorkflow && (
-            <span className="ml-1.5 inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-amber-500 text-white text-[9px] font-bold">
-              !
-            </span>
-          )}
-        </button>
-      </div>
-
+    <div className="system-workspace">
+      {!inSheet && <SystemSummary system={system} showGaps={activeTab === "details"}/>}
+      <ViewSwitch label="System sections" value={activeTab} onChange={setActiveTab}
+        options={views.filter(([id]) => id !== "signoff" || isLiveEntityId(system.id))}/>
+      <div className="workspace-section space-y-5">
+      {inSheet && activeTab === "details" && <SystemSummary system={system}/>}
       <ObligationMapWizard
         isOpen={obligationWizardOpen}
         onClose={() => setObligationWizardOpen(false)}
@@ -168,29 +128,6 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
 
       {activeTab === "details" && (
         <>
-      {/* Risk and Decision badges */}
-      <div className="flex items-center gap-3 bg-muted/40 p-4 rounded-xl border border-border">
-        <div className="flex-1">
-          <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider mb-1">Release Gate Status</p>
-          <DecisionBadge decision={decision} />
-        </div>
-        <div className="flex-1 border-l border-border pl-4">
-          <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider mb-1">EU Risk Tier</p>
-          <RiskBadge risk={system.riskClass} />
-        </div>
-      </div>
-
-      {/* Purpose */}
-      <div>
-        <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5 mb-2">
-          <Database className="w-3.5 h-3.5 text-muted-foreground" />
-          System Purpose
-        </h4>
-        <p className="text-xs text-muted-foreground leading-relaxed bg-muted/20 border border-border p-3 rounded-lg">
-          {system.purpose}
-        </p>
-      </div>
-
       {isPublicClaimsSystem(system) && (
         <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/15 p-3.5 space-y-2">
           <p className="text-[11px] font-semibold text-foreground">Public-claims teaser</p>
@@ -230,73 +167,27 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
         </div>
       )}
 
-      {/* Legal Basis */}
-      <div>
-        <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5 mb-2">
-          <Layers className="w-3.5 h-3.5 text-muted-foreground" />
-          Regulatory Basis
-        </h4>
-        <p className="text-xs text-muted-foreground leading-relaxed italic bg-muted/20 border border-border p-3 rounded-lg">
-          {system.riskBasis}
-        </p>
-      </div>
-
-      {/* Assisted obligation map */}
-      <div className="rounded-xl border border-border bg-muted/20 p-3.5 space-y-2">
-        <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5">
-          <Scale className="w-3.5 h-3.5 text-muted-foreground" />
-          Obligation map
-        </h4>
-        <p className="text-[10px] text-muted-foreground leading-snug">
-          Suggested applicability / obligation map only. Assisted determination — not legal advice.
-          Requires human legal review. Never a compliance or certification claim.
-        </p>
-        <Button size="sm" variant="outline" className="w-full" onClick={() => setObligationWizardOpen(true)}>
-          Open obligation map wizard
-        </Button>
-      </div>
-
-      {/* Metrics */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-muted/30 border border-border rounded-xl p-3.5">
-          <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider">Evaluation Score</p>
-          <p className={cn(
-            "text-2xl font-bold mt-1",
-            system.evalScore >= 85 ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
-          )}>{system.evalScore}%</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Pass threshold: 85%</p>
-        </div>
-        <div className="bg-muted/30 border border-border rounded-xl p-3.5">
-          <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider">Evidence Coverage</p>
-          <p className="text-2xl font-bold mt-1 text-primary">{system.evidenceCoverage}%</p>
-          <p className="text-[10px] text-muted-foreground mt-1">
-            Computed from indexed evidence: DPIA, model card, policy, control map, vendor docs (by risk class)
-          </p>
-        </div>
-      </div>
-
-      {/* Open Control Gaps */}
-      {system.openGaps.length > 0 && (
+      <section className="classification">
         <div>
-          <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5 mb-2.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
-            Unresolved Control Gaps
-          </h4>
-          <div className="space-y-2">
-            {system.openGaps.map((gap, i) => (
-              <div key={i} className="flex items-start gap-2.5 bg-red-50/40 dark:bg-red-950/20 border border-red-100 dark:border-red-950 rounded-lg p-3 text-xs leading-normal">
-                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <p className="text-muted-foreground text-[11px]">{gap}</p>
-              </div>
-            ))}
-          </div>
+          <h4>Risk classification</h4>
+          <p>{system.riskBasis}</p>
         </div>
+        <Button variant="outline" onClick={() => setObligationWizardOpen(true)}>
+          <Scale size={16}/>Map obligations
+        </Button>
+      </section>
+      {system.openGaps.length > 0 && (
+        <section className="control-gaps">
+          <h4>Open control gaps</h4>
+          <ul>
+            {system.openGaps.map((gap, i) => <li key={i}>{gap}</li>)}
+          </ul>
+        </section>
       )}
 
       {/* EU AI Act evidence signals (high-risk Articles 9-15) */}
       <div>
         <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5 mb-2.5">
-          <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground" />
           EU AI Act evidence signals
         </h4>
         {obligations.length === 0 ? (
@@ -307,12 +198,11 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
         ) : (
           <>
             <p className="text-[10px] text-muted-foreground mb-2">
-              What Devernance&apos;s own records show for each article. A signal is supporting evidence, not a
-              finding that the article is met.
+              These records support review. A person must confirm whether each article is met.
             </p>
-            <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-card">
+            <div className="divide-y divide-border">
               {obligations.map((ob) => (
-                <div key={ob.article} className="p-3 flex items-start gap-3 hover:bg-muted/10 transition-colors">
+                <div key={ob.article} className="py-3 flex items-start gap-3">
                   <div className="mt-0.5 shrink-0">
                     {ob.status === "SIGNAL" && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
                     {ob.status === "REVIEW" && <AlertTriangle className="w-4 h-4 text-amber-500" />}
@@ -345,7 +235,7 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
       <div>
         <h4 className="text-xs font-semibold text-foreground uppercase tracking-widest flex items-center gap-1.5 mb-2.5">
           <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-          Recent Audit History
+          Recent activity
         </h4>
         {systemAudits.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">No audit records for this system.</p>
@@ -380,25 +270,30 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
       )}
 
       {activeTab === "signoff" && isLiveEntityId(system.id) && (
-        <SystemSignoffPanel systemId={system.id} riskClass={system.riskClass} role={me.data?.role} />
+        <SystemSignoffPanel systemId={system.id} riskClass={system.riskClass.toLowerCase() as AiSystem["riskClass"]} role={me.data?.role} />
       )}
 
+      {activeTab === "exports" && <SystemExportsPanel systemId={system.id} />}
+
       {activeTab === "frameworks" && (
-        <div className="space-y-6">
-          <SystemExportsPanel systemId={system.id} />
-          <FrameworksPanel systemId={system.id} />
+        <div className="framework-list">
+          <details open><summary>NIST AI RMF</summary><FrameworksPanel systemId={system.id} /></details>
+          <details><summary>ISO/IEC 42001</summary>
           <FrameworksPanel
             systemId={system.id}
             framework="iso-42001"
             label="ISO/IEC 42001:2023 Annex A (identifiers; titles are our paraphrases)"
             upgradeText="Available on Business and above"
           />
+          </details>
+          <details><summary>Colorado SB 26-189</summary>
           <FrameworksPanel
             systemId={system.id}
             framework="colorado-sb26-189"
             label="Colorado SB 26-189"
             upgradeText="Available on Business and above"
           />
+          </details>
         </div>
       )}
 
@@ -428,7 +323,8 @@ export function SystemDetailsSheet({ system, isOpen, onClose, auditEvents }: Sys
           />
         </div>
       )}
-    </Sheet>
+      </div>
+    </div>
   );
 }
 
@@ -591,7 +487,7 @@ export function ContractDetailsSheet({ contract, isOpen, onClose, driftEvents, s
           <FileSpreadsheet className="w-3.5 h-3.5 text-muted-foreground" />
           Monitored Schema Columns
         </h4>
-        <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-card">
+        <div className="divide-y divide-border">
           {fields.map((col, i) => (
             <div key={i} className="p-3 flex items-start justify-between gap-4 hover:bg-muted/10 transition-colors">
               <div>

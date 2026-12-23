@@ -66,11 +66,11 @@ export function ApprovalActionModal({
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">
+          <label htmlFor="stage-rationale" className="text-xs font-medium text-foreground">
             Rationale{config.rationaleRequired ? " (required)" : " (optional)"}
           </label>
           <Textarea
-            rows={4}
+            id="stage-rationale" rows={4}
             placeholder={config.placeholder}
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
@@ -79,11 +79,11 @@ export function ApprovalActionModal({
 
         {needsOversightEvidence && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
+            <label htmlFor="stage-evidence" className="text-xs font-medium text-foreground">
               Human oversight evidence (required)
             </label>
             <Textarea
-              rows={3}
+              id="stage-evidence" rows={3}
               placeholder="Reference the oversight SOP, reviewer decision record, or evidence-pack section..."
               value={oversightEvidence}
               onChange={(e) => setOversightEvidence(e.target.value)}

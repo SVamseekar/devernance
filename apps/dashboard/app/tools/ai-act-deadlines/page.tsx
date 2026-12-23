@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 
+import { DeadlineStrip } from "@/components/marketing/deadline-strip";
 import { MarketingPageShell } from "@/components/landing/marketing-page-shell";
 import { IcsDownload } from "@/components/marketing/ics-download";
 import { Band, Container, PageHeader } from "@/components/marketing/primitives";
 import { CtaBand } from "@/components/marketing/sections";
-import { DEADLINES, daysUntil, deadlineStatus, formatDeadlineDate } from "@/lib/deadlines";
 import { marketingMetadata, webPageJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
-import { cn } from "@/lib/utils";
 
 const title = "AI regulation deadline calendar";
 const description =
@@ -47,52 +45,8 @@ export default function DeadlinesPage() {
             </div>
           </PageHeader>
 
-          <div className="mt-10 overflow-x-auto rounded-2xl border border-line bg-white">
-            <table className="w-full min-w-[44rem] text-left text-sm">
-              <thead className="bg-mist text-ink-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Law</th>
-                  <th className="px-4 py-3 font-semibold">What applies</th>
-                  <th className="px-4 py-3 font-semibold">Days until</th>
-                  <th className="px-4 py-3 font-semibold">Source</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {DEADLINES.map((d) => {
-                  const now = deadlineStatus(d, today) === "applies-now";
-                  return (
-                    <tr key={d.id} className="align-top">
-                      <td className="px-4 py-3 font-semibold whitespace-nowrap text-ink">{formatDeadlineDate(d.date)}</td>
-                      <td className="px-4 py-3 text-ink/85">{d.law}</td>
-                      <td className="px-4 py-3 text-ink/85">{d.label}</td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap",
-                            now ? "bg-review-soft text-review" : "bg-brand-soft text-brand",
-                          )}
-                        >
-                          {now ? "Applies now" : `${daysUntil(d, today)} days`}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <a
-                          href={d.source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-                        >
-                          {d.source.title}
-                          <ExternalLink className="h-3 w-3" aria-label="(opens in a new tab)" />
-                        </a>
-                        <span className="block text-[11px] text-ink-muted">Checked {formatDeadlineDate(d.source.retrieved)}</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="mt-10">
+            <DeadlineStrip today={today} showCheckedDate />
           </div>
           <p className="mt-6 text-sm text-ink-muted">
             Not sure which dates apply to you?{" "}

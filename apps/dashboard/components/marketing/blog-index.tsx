@@ -53,7 +53,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
           </button>
         ))}
       </div>
-      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="story-list">
         {visible.map((post) => (
           <li key={post.slug} className="relative flex">
             <BlogCard post={post} />

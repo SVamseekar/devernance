@@ -16,24 +16,18 @@ export function RelatedPages({ path }: { path: string }) {
         >
           Keep reading
         </h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+        <ul className="mt-6 divide-y divide-line border-y border-line">
           {items.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-shadow hover:border-brand/40 hover:shadow-lg hover:shadow-navy-950/5"
+                className="group grid items-center gap-2 py-6 sm:grid-cols-[1fr_2fr_auto] sm:gap-8"
               >
-                <span className="font-semibold text-ink">{item.title}</span>
-                <span className="mt-1 flex-1 text-sm text-muted-foreground">
+                <span className="text-xl font-medium text-ink group-hover:text-brand">{item.title}</span>
+                <span className="text-sm text-muted-foreground">
                   {item.description}
                 </span>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-                  Open {item.title}
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </span>
+                <ArrowRight className="hidden size-5 text-brand sm:block" aria-hidden="true" />
               </Link>
             </li>
           ))}

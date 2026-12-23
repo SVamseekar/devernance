@@ -44,6 +44,13 @@ export function AiActCheck() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!result) return;
+    const panel = document.getElementById("check-result");
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: "start" });
+  }, [result]);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!event.currentTarget.reportValidity()) return;
@@ -58,7 +65,6 @@ export function AiActCheck() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof body.error === "string" ? body.error : "The check is unavailable right now.");
       setResult(body as CheckResult);
-      requestAnimationFrame(() => document.getElementById("check-result")?.scrollIntoView({ behavior: "smooth" }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "The check is unavailable right now.");
     } finally {
@@ -85,9 +91,19 @@ export function AiActCheck() {
     );
   }
 
+  const required = questionnaire.questions.filter((question) => question.required);
+  const answered = required.filter((question) => form[question.id]).length;
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+      <form onSubmit={submit} className="space-y-7">
+        {required.length > 0 && (
+          <div>
+            <p className="text-sm font-medium text-ink" role="status">
+              {answered} of {required.length} required questions answered
+            </p>
+            <progress aria-label="Required questions answered" className="mt-2 block h-1.5 w-full accent-brand" value={answered} max={required.length} />
+          </div>
+        )}
         {questionnaire.questions.map((q) => (
           <label key={q.id} className="block text-sm font-semibold text-ink">
             {q.label}
@@ -98,7 +114,13 @@ export function AiActCheck() {
               required={q.required}
               className={fieldClass}
               value={form[q.id] ?? ""}
-              onChange={(e) => setForm((f) => ({ ...f, [q.id]: e.target.value }))}
+              disabled={busy}
+              onChange={(event) => {
+                const value = event.target.value;
+                setForm((previous) => ({ ...previous, [q.id]: value }));
+                setResult(null);
+                setError(null);
+              }}
             >
               <option value="">Select…</option>
               {q.options.map((o) => (
@@ -122,7 +144,8 @@ export function AiActCheck() {
         <p className="text-xs text-ink-muted">No sign-up. Your answers are not stored.</p>
       </form>
 
-      <div id="check-result" className="scroll-mt-28 lg:sticky lg:top-28">
+      <div id="check-result" tabIndex={-1} aria-label="Applicability result" role="region"
+        className={cn("scroll-mt-28", !result && "hidden lg:sticky lg:top-28 lg:block")}>
         {result ? <CheckResultPanel result={result} /> : <ResultPlaceholder />}
       </div>
     </div>
@@ -131,9 +154,9 @@ export function AiActCheck() {
 
 function ResultPlaceholder() {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-mist p-8 text-sm text-ink-muted">
+    <div className="border-y border-line py-8 text-sm text-ink-muted">
       <CircleHelp className="h-6 w-6 text-brand" aria-hidden="true" />
-      <p className="mt-3 font-semibold text-ink">Your result appears here</p>
+      <p className="mt-3 text-xl font-medium text-ink">Your result appears here</p>
       <p className="mt-1">
         A suggested risk class, the obligations that may apply with their legal references, and the dates that matter.
       </p>
@@ -149,7 +172,7 @@ function CheckResultPanel({ result }: { result: CheckResult }) {
   const dates = relevantDeadlines(result);
   const today = new Date();
   return (
-    <section aria-live="polite" className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+    <section aria-live="polite" className="space-y-6 rounded-xl bg-white p-5 sm:p-8">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Suggested risk class</p>
         <p

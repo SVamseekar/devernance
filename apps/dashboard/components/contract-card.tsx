@@ -40,11 +40,11 @@ export function ContractCard({ contract, driftEvents, onDriftAction }: ContractC
   const Icon = cfg.icon;
 
   return (
-    <div className={cn("bg-card rounded-xl border p-5", cfg.card)}>
+    <div className="contract-entry">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0 flex-1">
           <span className="text-xs text-muted-foreground block mb-1">{contract.owner}</span>
-          <h3 className="font-semibold text-sm font-mono leading-snug">{contract.name}</h3>
+          <h3 className="font-semibold text-sm leading-snug">{contract.name}</h3>
           <p className="text-xs text-muted-foreground mt-1">
             v{contract.version} · {contract.coverage}% field coverage
           </p>

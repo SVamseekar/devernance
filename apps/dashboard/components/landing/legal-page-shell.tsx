@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { legalLinks } from "@/lib/marketing-nav";
 import type { ReactNode } from "react";
 
 import { MarketingPageShell, PageIntro } from "@/components/landing/marketing-page-shell";
@@ -17,7 +19,12 @@ export function LegalPageShell({ title, description, children }: LegalPageShellP
         title={title}
         description={description}
       />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div className="reading-layout mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <nav aria-label="Policies and agreements">
+          {[{href:"/security",label:"Security"}, {href:"/subprocessors",label:"Subprocessors"}, ...legalLinks].map(item =>
+            <Link key={item.href} href={item.href}>{item.label}</Link>
+          )}
+        </nav>
         <article className="prose-legal max-w-3xl">
           <p className="text-sm text-ink-muted">Last updated: {siteConfig.legalLastUpdated}</p>
           <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-ink/90 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">

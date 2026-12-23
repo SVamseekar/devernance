@@ -10,11 +10,11 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
-import { AuthCard } from "@/components/auth/auth-card";
+import { AuthCard, authInputClassName } from "@/components/auth/auth-card";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { safeNextPath } from "@/lib/auth-redirect";
-import { cn } from "@/lib/utils";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   not_provisioned:
@@ -32,14 +32,6 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   email_unverified:
     "Your identity provider did not confirm this email address. Sign in with your password, then link Google or Microsoft from Settings.",
 };
-
-const inputClassName = cn(
-  "w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm",
-  "placeholder:text-muted-foreground",
-  "outline-none transition-colors",
-  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-  "disabled:cursor-not-allowed disabled:opacity-50",
-);
 
 export function LoginScreen({
   nextPath,
@@ -189,12 +181,12 @@ export function LoginScreen({
 
             <OAuthButtons next={nextPath} disabled={busy} onStart={() => setError(null)} />
 
-            <div className="relative my-8">
+            <div className="relative my-6">
               <div className="absolute inset-0 flex items-center" aria-hidden="true">
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="bg-white px-3 font-medium text-muted-foreground">
                   or email
                 </span>
               </div>
@@ -214,7 +206,7 @@ export function LoginScreen({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className={inputClassName}
+                  className={authInputClassName}
                 />
               </div>
               <div className="space-y-1.5">
@@ -229,16 +221,14 @@ export function LoginScreen({
                     Forgot password?
                   </Link>
                 </div>
-                <input
+                <PasswordField
                   id="password"
-                  type="password"
                   autoComplete="current-password"
                   required
                   disabled={busy}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className={inputClassName}
                 />
               </div>
               <Button

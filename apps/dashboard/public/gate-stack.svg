@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 264" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ccfaff"/><stop offset=".46" stop-color="#70aaff" stop-opacity=".72"/><stop offset="1" stop-color="#6d82ff" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#a3eaff"/><stop offset=".06" stop-color="#3969ff"/><stop offset=".47" stop-color="#8bceff"/><stop offset=".5" stop-color="white"/><stop offset=".56" stop-color="#637bff"/><stop offset=".94" stop-color="#3841dc"/><stop offset="1" stop-color="#99cfff"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".75" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#93eaff"/><stop offset=".76" stop-color="#fff"/><stop offset="1" stop-color="#889dff"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#8aefff"/><stop offset="1" stop-color="#485cff" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="64" height="36" patternUnits="userSpaceOnUse">
+      <path d="m0 0 64 36M64 0 0 36" stroke="#ddeeff" stroke-opacity=".24" stroke-width=".65"/>
+    </pattern>
+    <filter id="blur" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="top" d="M-88-7-13-49Q0-56 13-49L88-7Q100 0 88 7L13 49Q0 56-13 49L-88 7Q-100 0-88-7Z"/>
+    <g id="layer">
+      <use href="#top" y="12" fill="#0b27ad" filter="url(#blur)"/>
+      <path d="M-94 0v10q0 4 6 7l75 42q13 7 26 0l75-42q6-3 6-7V0Z" fill="url(#edge)" stroke="#85cbff"/>
+      <use href="#top" fill="#384bf5" fill-opacity=".65"/>
+      <use href="#top" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
+      <use href="#top" fill="url(#grid)" transform="scale(.89)" stroke="#d5f7ff" stroke-opacity=".5"/>
+    </g>
+    <g id="node"><circle r="8" fill="#85faff" filter="url(#blur)"/><circle r="4" fill="#96dcff" fill-opacity=".5"/><circle r="2" fill="white"/></g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h340v264H0z"/>
+  <g transform="translate(180 88)">
+    <ellipse cy="48" rx="164" ry="140" fill="url(#light)" opacity=".7"/>
+    <g stroke="#b2eaff" stroke-opacity=".72">
+      <path d="M-180-5-107 36-72 16M-180 136-96 89V47M-130 176-52 132V74M142-88 73-49V6M160-14 124 6V55L82 79M160 142 100 108 65 128"/>
+      <use href="#top" y="102" transform="scale(1.22 1)" stroke-dasharray="3 4"/>
+    </g>
+    <use href="#node" x="-107" y="36"/><use href="#node" x="124" y="55"/><use href="#node" x="-96" y="89"/><use href="#node" x="73" y="-49"/><use href="#node" x="100" y="108"/>
+    <use href="#layer" y="80"/><use href="#layer" y="40"/>
+    <path d="M-86 0V81M86 0V81M0 48v84" stroke="#ccfcff" stroke-dasharray="3 3" opacity=".7"/>
+    <use href="#layer"/>
+    <use href="#top" fill="url(#glass)" stroke="white"/>
+    <g transform="scale(1 .57)">
+      <path fill="white" fill-rule="evenodd" d="M0-40 35-20V20L0 40-35 20V-20ZM0-18-16-9V9L0 18 16 9V-9Z"/>
+    </g>
+    <use href="#node" x="-93"/><use href="#node" y="53"/><use href="#node" x="93" y="40"/>
+  </g>
+</svg>

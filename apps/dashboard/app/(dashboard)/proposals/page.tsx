@@ -1,5 +1,10 @@
 "use client";
 
+import { SectionNav, SystemPicker } from "@/components/workspace-controls";
+
+import { useExportSelection } from "@/components/dashboard-frame";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +39,10 @@ export default function ProposalsPage() {
   const { allSystems } = useDashboard();
   const [picked, setPicked] = useState("");
   const systemId = picked || allSystems[0]?.id || "";
+  useExportSelection(systemId);
+  const [view, setView] = useState<"queue" | "new">("queue");
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: api.me, retry: false });
+  const canDecide = me?.role === "ADMIN" || me?.role === "COMPLIANCE_OFFICER";
   const query = useProposals(systemId || null);
   const actions = useProposalActions(systemId);
   const [relation, setRelation] = useState("supports");
@@ -55,6 +64,7 @@ export default function ProposalsPage() {
         excerpt,
         corpusVersion: corpusVersion.trim() || undefined,
       });
+      setView("queue");
       setExcerpt("");
       setCorpusVersion("");
     } catch (error) {
@@ -76,29 +86,27 @@ export default function ProposalsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="desk-surface">
+      <div className="evidence-tools">
+        <div className="evidence-picker">
+          <SystemPicker systems={allSystems} value={systemId} onChange={id => {
+            setPicked(id);
+            setActionError("");
+            setExcerpt("");
+            setCorpusVersion("");
+          }}/>
+        </div>
+        <SectionNav label="Control mapping" options={[["queue","Review queue"],["new","New proposal"]]} value={view} onChange={setView}/>
+      </div>
+      {actionError && <p className="desk-note" role="alert">{actionError}</p>}
+      {view === "queue" ? <Card>
         <CardHeader>
-          <CardTitle>Queue</CardTitle>
+          <CardTitle>Proposed mappings ({items.length})</CardTitle>
           <CardDescription>
-            Accept and reject are limited to a compliance officer or an admin. An engineering lead receives 403.
+            {canDecide ? "Check each excerpt against its provision before deciding." : "A compliance officer or admin can accept or reject these mappings."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
-          <label className="block text-xs text-muted-foreground">
-            System
-            <select
-              className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
-              value={systemId}
-              onChange={(event) => setPicked(event.target.value)}
-            >
-              {allSystems.map((system) => (
-                <option key={system.id} value={system.id}>
-                  {system.name}
-                </option>
-              ))}
-            </select>
-          </label>
           {query.data?.slmDown && (
             <p
               data-testid="slm-down-banner"
@@ -119,11 +127,11 @@ export default function ProposalsPage() {
               });
             }}
           >
-            Map the five documents
+            Map five sample documents
           </Button>
           {current && (
             <p className="text-xs text-muted-foreground">
-              Current corpus_version <span className="font-mono break-all">{current}</span>
+              Corpus version <span className="font-mono break-all">{current}</span>
             </p>
           )}
           {query.isLoading && <p className="text-muted-foreground">Loading the queue.</p>}
@@ -141,14 +149,12 @@ export default function ProposalsPage() {
               key={proposal.id}
               proposal={proposal}
               busy={actions.accept.isPending || actions.reject.isPending}
-              onDecide={onDecide}
+              onDecide={canDecide ? onDecide : undefined}
             />
           ))}
-          {actionError && <p className="text-destructive text-xs">{actionError}</p>}
-        </CardContent>
-      </Card>
 
-      <Card>
+        </CardContent>
+      </Card> : <Card>
         <CardHeader>
           <CardTitle>File a proposal</CardTitle>
           <CardDescription>
@@ -203,7 +209,7 @@ export default function ProposalsPage() {
             </Button>
           </form>
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }
@@ -215,13 +221,13 @@ function ProposalRow({
 }: {
   proposal: MappingProposal;
   busy: boolean;
-  onDecide: (proposal: MappingProposal, decision: "accept" | "reject") => void;
+  onDecide?: (proposal: MappingProposal, decision: "accept" | "reject") => void;
 }) {
   const pending = proposal.status === "PENDING";
   const abstain = proposal.displayState === "abstain";
   const mismatch = proposal.displayState === "corpus_mismatch";
   return (
-    <div className="rounded-lg border border-border p-3 space-y-2">
+    <div className="proposal-entry space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-medium">{proposal.relation}</span>
         <span className="rounded-full border border-border px-2 py-0.5">{proposal.displayState}</span>
@@ -245,7 +251,7 @@ function ProposalRow({
         </p>
       )}
       {proposal.excerpt && <p className="text-xs text-muted-foreground">{proposal.excerpt}</p>}
-      {pending && (
+      {pending && onDecide && (
         <div className="flex gap-2">
           <Button
             size="sm"

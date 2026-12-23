@@ -55,8 +55,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     systemsOk &&
     !systemsError &&
     Array.isArray(apiSystems) &&
-    apiSystems.length > 0 &&
-    isLiveEntityId(apiSystems[0]?.id)
+    apiSystems.every(s => isLiveEntityId(s.id))
       ? apiSystems
       : null;
 
@@ -98,7 +97,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const acknowledgeDrift = (id: string, note: string) => setDriftStatus(id, "ACKNOWLEDGED", note);
   const resolveDrift = (id: string, note: string) => setDriftStatus(id, "RESOLVED", note);
 
-  const baseSystems = liveSystems ?? (allowMockFallback() ? MOCK_SYSTEMS : (apiSystems ?? []));
+  // Never let a sample ID become a selection while the live registry is loading.
+  const baseSystems = apiSystems ?? (systemsError && allowMockFallback() ? MOCK_SYSTEMS : []);
   const baseContracts = liveContracts ?? (allowMockFallback() ? MOCK_CONTRACTS : (apiContracts ?? []));
   // Local drift mock only when not on live contracts (demo offline mode).
   const driftEvents = liveContracts ? [] : localDriftEvents;

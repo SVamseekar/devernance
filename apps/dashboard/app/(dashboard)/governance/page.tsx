@@ -1,5 +1,7 @@
 "use client";
 
+import { SectionNav } from "@/components/workspace-controls";
+
 // Governance runtime: what is governed, what agents asked to do, what waits for a person, and what drifted.
 // Policies are applied with the CLI (`devernance apply`); this page reads them and answers approvals.
 // See docs/GOVERNANCE_PLATFORM.md.
@@ -42,12 +44,12 @@ function ErrorNote({ error }: { error: unknown }) {
 
 function GetStarted() {
   return (
-    <div className="space-y-2 border border-dashed border-border px-4 py-5 text-xs text-muted-foreground">
+    <div className="runtime-start">
       <p className="flex items-center gap-2 font-medium text-foreground">
         <TerminalSquare className="h-4 w-4" /> No governed systems yet
       </p>
-      <p>Governance is defined as code in your repository and applied with the CLI:</p>
-      <pre className="overflow-x-auto bg-muted/40 px-3 py-2 font-mono text-[11px] text-foreground">
+      <p>Run these commands from your repository to apply the first policy.</p>
+      <pre tabIndex={0} aria-label="Set up governance" className="overflow-x-auto bg-muted/40 px-3 py-2 font-mono text-[11px] text-foreground">
         {`pip install ./sdk/python        # from the Devernance repository
 devernance login --server <this workspace's API URL>
 devernance init                 # writes governance/system.yaml, policy.yaml, tests.yaml
@@ -61,6 +63,7 @@ devernance apply`}
 
 export default function GovernancePage() {
   const queryClient = useQueryClient();
+  const [view, setView] = useState<"systems" | "approvals" | "decisions">("systems");
   const [filter, setFilter] = useState<GovernanceDecisionStatus | "ALL">("ALL");
   const [answer, setAnswer] = useState<Answer>(null);
   const [rationale, setRationale] = useState("");
@@ -85,7 +88,7 @@ export default function GovernancePage() {
       setAnswer(null);
       setRationale("");
       queryClient.invalidateQueries({ queryKey: ["governance"] });
-      queryClient.invalidateQueries({ queryKey: ["audit"] });
+      queryClient.invalidateQueries({ queryKey: ["audit-events"] });
     },
   });
 
@@ -94,8 +97,11 @@ export default function GovernancePage() {
   const rejecting = answer !== null && !answer.approve;
 
   return (
-    <div className="space-y-6">
-      <Card>
+    <div className="desk-surface">
+      <SectionNav label="Runtime views" options={[
+        ["systems","Systems"],["approvals", pending.data ? "Approvals (" + pending.data.length + ")" : "Approvals"],["decisions","Decisions"]
+      ]} value={view} onChange={setView}/>
+      {view === "systems" && <Card>
         <CardHeader>
           <CardTitle>Governed systems</CardTitle>
           <CardDescription>
@@ -110,7 +116,7 @@ export default function GovernancePage() {
           ) : systems.length === 0 && !status.error ? (
             <GetStarted />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="desk-table" role="region" aria-label="Governed systems" tabIndex={0}>
               <table className="w-full text-left text-xs">
                 <thead className="text-[10px] uppercase tracking-widest text-muted-foreground">
                   <tr>
@@ -191,9 +197,9 @@ export default function GovernancePage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
-      <Card>
+      {view === "approvals" && <Card>
         <CardHeader>
           <CardTitle>Waiting for approval</CardTitle>
           <CardDescription>
@@ -246,9 +252,9 @@ export default function GovernancePage() {
             })
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
-      <Card>
+      {view === "decisions" && <Card>
         <CardHeader>
           <CardTitle>Runtime decisions</CardTitle>
           <CardDescription>
@@ -301,7 +307,7 @@ export default function GovernancePage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
       {answer && (
         <Modal

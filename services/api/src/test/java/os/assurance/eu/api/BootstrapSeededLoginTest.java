@@ -3,6 +3,8 @@ package os.assurance.eu.api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import os.assurance.eu.api.control.ControlJpaRepository;
+import os.assurance.eu.api.control.ControlService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +21,13 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class BootstrapSeededLoginTest {
   @Autowired MockMvc mockMvc;
+  @Autowired ControlJpaRepository controls;
+
+  @Test
+  void baselineControlsExistBeforeAnyReadinessRequest() {
+    org.assertj.core.api.Assertions.assertThat(ControlService.baselineCodes())
+        .allMatch(controls::existsByCode);
+  }
 
   @Test
   void seededDemoUsersCanSignInWithoutConfirmingAnEmail() throws Exception {

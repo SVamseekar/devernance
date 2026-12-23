@@ -1,3 +1,4 @@
+import "./public-site.css";
 import type { ReactNode } from "react";
 
 import { DeadlineBar } from "@/components/marketing/deadline-bar";
@@ -14,7 +15,7 @@ type MarketingPageShellProps = {
 
 export function MarketingPageShell({ children, jsonLd, tone = "light" }: MarketingPageShellProps) {
   return (
-    <div className="mk-light flex min-h-full flex-col bg-white font-sans text-ink [&_.font-heading]:font-sans">
+    <div className="public-site mk-light flex min-h-full flex-col bg-white font-sans text-ink [&_.font-heading]:font-sans">
       {jsonLd ? (
         <script
           type="application/ld+json"

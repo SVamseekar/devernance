@@ -29,7 +29,7 @@ export default function ChangelogPage() {
       <Band tone="light" muted>
         <Container className="pt-10 pb-20 sm:pt-12">
           <PageHeader tone="light" eyebrow="Updates" title="Changelog." description={description} />
-          <ol className="mt-12 max-w-3xl space-y-6">
+          <ol className="changes">
             {entries.map((entry) => (
               <li key={entry.date} id={entry.date} className="scroll-mt-28 rounded-2xl border border-line bg-white p-6 sm:p-8">
                 <time dateTime={entry.date} className="text-sm font-semibold text-brand">
