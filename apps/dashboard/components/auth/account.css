@@ -1,0 +1,28 @@
+.account {color-scheme:light;--text-sm:1rem;--text-xs:.875rem;--primary:#2346ed;--primary-foreground:white;--muted-foreground:#536279;--destructive:#b02038}
+.account>aside {display:none}
+.account main {padding-block:50px}
+.account main>div {max-width:445px;overflow-wrap:anywhere}
+.account h1 {font-size:clamp(32px,3.2vw,46px);letter-spacing:-.055em;line-height:1.08;font-weight:500;text-wrap:balance}
+.account main :is(input:not([type=checkbox]),button[type=submit]) {height:49px;font-size:16px;border-radius:9px}
+.account main button[type=submit] {width:100%}
+.account header {min-height:78px}
+.account :focus-visible {outline:3px solid #5873ed;outline-offset:3px}
+@media(min-width:1024px){
+ .account>aside {display:flex;flex-direction:column;width:46%;background:#060f22;color:white;justify-content:space-between;padding:clamp(36px,4.5vw,94px);overflow:hidden}
+ .account-art {background:#060f22 url(/marketing/glass-gate.webp) center / contain no-repeat;background-blend-mode:lighten;margin-inline:-28%;min-height:365px;flex:1}
+ .account>aside p {font-size:clamp(38px,4vw,76px);max-width:15ch;line-height:1.04;letter-spacing:-.06em;font-weight:500}
+ .account>aside span {display:block;font-size:18px;margin-top:20px;color:#c2cee4;max-width:40ch}
+}
+.account main input:not([type=checkbox]) {background:white;border-color:#a4afc1;color:#101d35}
+.account main input:not([type=checkbox]):focus {border-color:var(--primary)}
+.account main button {cursor:pointer}
+.account main button:disabled {cursor:not-allowed}
+.account main button[data-slot=button][type=button] {height:48px;border-color:#c1cbdb;box-shadow:none}
+.account main a {color:#2346ed;text-decoration:underline;text-underline-offset:3px}
+.account main a:hover {text-decoration-thickness:2px}
+.account main [role=alert] {line-height:1.55}
+@media(max-width:480px) {
+ .account main {padding-block:30px}
+ .account header {min-height:64px}
+ .account footer {flex-wrap:wrap;gap:8px 18px}
+}

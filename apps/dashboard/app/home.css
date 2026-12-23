@@ -1,0 +1,143 @@
+.home {--night:#060f22;--secondary:#506077;--rule:#dbe1ec;--accent:#2346ed;--copy:#c6d3eb;color:#101d35;font-size:18px;line-height:1.55}
+.home :is(h1,h2,h3) {font-weight:500;letter-spacing:-.055em;text-wrap:balance;line-height:1.07}
+.home h2 {font-size:clamp(36px,4vw,60px);max-width:18ch}
+.home h3 {font-size:clamp(23px,2vw,29px);letter-spacing:-.035em}
+.home p {color:var(--secondary);margin-top:20px;max-width:52ch;text-wrap:pretty}
+.home .chapter {padding-block:clamp(68px,8vw,125px)}
+.home :is(.opening,.process,.closing) {background:var(--night);color:white;--secondary:var(--copy);--rule:#ffffff30}
+.home .actions {display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:34px}
+.home .actions :is(.site-action,button) {height:52px;border-radius:var(--action-radius);font-size:17px;padding-inline:25px;font-weight:500}
+.home .opening {
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse 38% 55% at 74% 43%, #19429a66, transparent),
+    radial-gradient(ellipse 55% 40% at 50% 105%, #112b665c, transparent),
+    var(--night);
+}
+.lead {position:relative;display:flex;align-items:center;min-height:clamp(550px,46vw,726px);padding-block:85px}
+.lead>div:first-child {position:relative;z-index:1}
+.lead h1 {font-size:clamp(56px,5.84vw,90px);line-height:1.03;letter-spacing:-.058em}
+.lead p {max-width:min(43vw,535px);font-size:clamp(19px,1.5vw,23px);margin-top:24px;line-height:1.52;text-wrap:pretty}
+.lead small {display:block;color:#a7bad6;font-size:15px;margin-top:15px}
+.gate-art {position:absolute;pointer-events:none;inset:0 -14% 0 42%;background:url(/marketing/glass-gate.webp) center/contain no-repeat;mix-blend-mode:lighten}
+.opening nav {position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
+.opening nav a {position:relative;display:flex;align-items:center;gap:16px;padding:32px 0;font-size:19px;font-weight:500}
+.opening nav a:nth-child(2){justify-content:center}
+.opening nav a:last-child{justify-content:end}
+.opening nav::before {
+  content:"";position:absolute;top:-1px;inset-inline:0;height:1px;
+  background:var(--edge-light);
+}
+.opening nav svg:first-child {width:23px;color:#9cbcff}
+.opening nav svg:last-child {width:17px;color:#99accd}
+.opening nav a:hover svg {color:inherit}
+@media(min-width:761px) {
+  .opening nav a::before {
+    content:"";
+    position:absolute;
+    top:-1px;inset-inline:0;height:1px;
+    background:linear-gradient(90deg,transparent,#93dbff,transparent);
+    opacity:0;
+  }
+  .opening nav a:is(:hover,:focus-visible)::before {opacity:1}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .opening nav a::before {transition:opacity .25s ease}
+  .opening nav svg:last-child {transition:translate .18s var(--ease-out)}
+  .opening nav a:is(:hover,:focus-visible) svg:last-child {translate:3px -3px}
+  .example .score i {transition:width .32s var(--ease-out)}
+}
+.opening nav a:hover,.process a:not(.site-action):hover {color:#a1dcff}
+.home .example,.integration,.home .scope {display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);gap:9%;align-items:center}
+.example [role=group] {margin-top:32px;display:grid}
+.example button {display:flex;align-items:center;gap:22px;border-top:1px solid var(--rule);padding:16px 0;font-size:19px;font-weight:500;text-align:left}
+.example button span {font-size:15px;color:var(--secondary)}
+.example button:is([aria-pressed=true],:hover),.home .chapter-head a,.price-line a {color:var(--accent)}
+.example button[aria-pressed=true]::after {content:"";width:10px;height:10px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-left:auto;margin-right:6px}
+.example section {
+  --signal:#bb2e35;
+  background:linear-gradient(155deg,#f4f8ff,white 48%);
+  border:1px solid var(--rule);border-radius:22px;
+  box-shadow:var(--surface-shadow),inset 0 1px white;
+  padding:clamp(21px,3.4vw,51px);
+}
+.example [data-result=REVIEW] {--signal:#9c560e}
+.example [data-result=PASS] {--signal:#007151}
+.result-title,.example dl>div,.example dd,.example strong,.chapter-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.result-title span,.result-title code {color:var(--secondary);font-size:15px}
+.example dl {margin-block:28px;border-block:1px solid var(--rule);padding-block:10px}
+.example dl>div {font-size:17px;padding:10px 0}
+.example dt {color:var(--secondary)}
+.example dd {font-weight:500}
+.score {border-radius:8px;width:100px;background:#dae2f0;height:6px;position:relative}
+.score i {display:block;border-radius:inherit;background:var(--accent);height:100%}
+.score:after {content:"";position:absolute;inset:-3px auto -3px 85%;border-left:1px solid #142441}
+.example strong {color:var(--signal);font-weight:600}
+.example section p {font-size:16px;margin-top:8px;min-height:4.65em}
+.home .chapter-head {align-items:end;margin-bottom:46px;gap:25px}
+.home :is(.chapter-head,.workflow,.price-line) a:hover,.integration a:not(.site-action) {text-decoration:underline;text-underline-offset:5px}
+.home :is(.chapter-head,.price-line) a {font-weight:500}
+.home .process {background:var(--blue-light),var(--night)}
+.home .process .chapter-head a {color:#b0ccff}
+.workflow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;border-top:1px solid var(--rule);padding-top:40px}
+.home .workflow p {font-size:17px;margin-top:14px}
+.integration,.home .scope {margin-top:90px;border-top:1px solid var(--rule);padding-top:90px}
+.integration details {font-size:16px;color:var(--copy);margin-top:28px}
+.integration summary {cursor:pointer}
+.integration details pre {white-space:pre-wrap;font-size:14px;margin-top:16px}
+.integration>div:last-child {min-width:0;box-shadow:none}
+.home .scope .site-action {margin-top:28px}
+.home .scope li span:last-child {background:transparent;padding-inline:0}
+.home .scope h3 {margin-bottom:16px}
+.home .people {background:linear-gradient(112deg,#f5f8ff,#edf3ff)}
+.home .people h2 {margin-bottom:46px}
+.price-line {display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr auto;gap:14px;padding:24px 0;border-top:1px solid var(--rule);align-items:center}
+.price-line strong {font-size:24px;font-weight:500}
+.price-line :is(small,span) {color:var(--secondary);font-size:16px}
+.price-line a {min-width:125px;text-align:right}
+.home .closing {background:var(--blue-light),var(--night);overflow:hidden}
+.closing .chapter {position:relative;isolation:isolate}
+.closing h2 {max-width:15ch}
+@media (min-width:951px) {
+  /* A close-up of the individual glass layers at the end of the page. */
+  .closing .chapter::after {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:0 -20% 0 40%;
+    background:url(/marketing/glass-gate.webp) 80% 48% / 164% auto no-repeat;
+    mix-blend-mode:lighten;
+    mask-image:linear-gradient(90deg,transparent 5%,#000 45%,#000 76%,transparent);
+  }
+}
+@media(max-width:950px){
+  .home .example,.integration,.home .scope {gap:5%}
+  .lead h1 {font-size:5.99vw}
+  .opening nav a {font-size:16px;gap:10px}
+  .lead {min-height:500px;padding-block:64px}
+  .home .actions :is(.site-action,button) {padding-inline:16px}
+  .price-line {grid-template-columns:1fr 1fr 1fr 1fr auto}
+}
+@media(max-width:760px){
+  .home .chapter {padding-block:56px}
+  .home .example,.integration,.home .scope,.workflow,.opening nav {grid-template-columns:minmax(0,1fr);gap:30px}
+  .lead {display:block;padding:52px 0 0}
+  .lead h1 {font-size:clamp(38px,12vw,72px)}
+  .lead p {max-width:490px;margin-top:20px;font-size:18px}
+  .home .actions {gap:10px;margin-top:26px}
+  .home .actions :is(.site-action,button) {padding-inline:14px;height:48px;font-size:16px}
+  .gate-art {position:relative;inset:auto;width:130%;margin:-3% -15% -4%;aspect-ratio:4/3;max-height:415px}
+  .home .opening {background:radial-gradient(ellipse 65% 30% at 50% 60%,#193c8b66,transparent),var(--night)}
+  .opening nav {gap:0}
+  .opening nav a:nth-child(n) {justify-content:start;padding:14px 0;border-bottom:1px solid var(--rule);font-size:17px;gap:16px}
+  .opening nav svg:last-child {margin-left:auto}
+  .home .chapter-head,.home .people h2 {margin-bottom:28px}
+  .integration,.home .scope {margin-top:46px;padding-top:46px}
+  .example section p {min-height:0}
+  .example dl>div {font-size:16px}
+  .price-line {grid-template-columns:1fr 1fr;gap:10px}
+  .price-line strong {grid-row:1;grid-column:2;text-align:right}
+  .price-line a {text-align:left;margin-top:6px}
+  .score {display:none}
+}

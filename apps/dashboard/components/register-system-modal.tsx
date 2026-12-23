@@ -1,5 +1,7 @@
 "use client";
 
+import { StepPath } from "@/components/workspace-controls";
+
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Modal } from "./ui/modal";
@@ -7,7 +9,7 @@ import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { RiskBadge } from "./risk-badge";
 import { SectorPackBadge } from "./sector-pack-badge";
-import { CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
+import { CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { type RiskAnswers } from "@/lib/risk-class";
 import { registerSystem } from "@/lib/register-system";
@@ -75,18 +77,17 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
 
   return (
     <Modal
+      step={step}
       isOpen={isOpen}
       onClose={onClose}
-      title="Register AI System"
-      description={`Step ${step} of 3 — ${
-        step === 1 ? "Identity & Purpose" : step === 2 ? "Risk Classification Questionnaire" : "Obligation Rollup"
-      }`}
+      title="Register AI system"
     >
       <div className="space-y-5">
+        <StepPath labels={["System", "Risk", "Review"]} step={step}/>
         {step === 1 && (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="system-name" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">System Name</label>
+              <label htmlFor="system-name" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">System name</label>
               <input
                 id="system-name"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring/50"
@@ -106,10 +107,10 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Sector / vertical pack
+              <label htmlFor="system-sector" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Sector
               </label>
-              <select
+              <select id="system-sector"
                 className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring/50"
                 value={sector}
                 onChange={(e) => handleSectorChange(e.target.value)}
@@ -122,8 +123,7 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
                 ))}
               </select>
               <p className="text-[10px] text-muted-foreground leading-normal">
-                Enabled packs (insurance, HR, finance) attach extra controls via SPI.
-                Not all industries are integrated; no live proprietary vendor connectors.
+                Insurance, HR and finance add sector-specific controls.
               </p>
               {sector && (
                 <div className="pt-1">
@@ -143,7 +143,7 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
             </div>
             <fieldset className="space-y-3 rounded-lg border border-border p-3">
               <legend className="px-1 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Model and data (buyers ask for these)
+                Model and data
               </legend>
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
@@ -184,9 +184,9 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
                 </div>
               </div>
             </fieldset>
-            <div className="flex justify-end pt-3">
-              <Button disabled={!name || !owner} onClick={() => setStep(2)}>
-                Next: Risk Analysis
+            <div className="wizard-actions flex justify-end pt-3">
+              <Button disabled={!name.trim() || !owner.trim() || !purpose.trim()} onClick={() => setStep(2)}>
+                Next · Assess risk
               </Button>
             </div>
           </div>
@@ -204,8 +204,9 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
                     <p className="text-[11px] font-semibold text-foreground leading-normal">{q.label}</p>
                     <p className="text-[10px] text-muted-foreground leading-normal mt-0.5">{q.text}</p>
                   </div>
-                  <div className="flex bg-muted/60 p-0.5 rounded-lg border border-border shrink-0 select-none">
+                  <div role="group" aria-label={q.label} className="flex bg-muted/60 p-0.5 rounded-lg border border-border shrink-0 select-none">
                     <button
+                      aria-pressed={answers[q.id] === true}
                       onClick={() => handleToggleAnswer(q.id, true)}
                       className={`text-[10px] font-semibold px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                         answers[q.id] ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
@@ -214,6 +215,7 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
                       Yes
                     </button>
                     <button
+                      aria-pressed={answers[q.id] === false}
                       onClick={() => handleToggleAnswer(q.id, false)}
                       className={`text-[10px] font-semibold px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                         !answers[q.id] ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
@@ -225,12 +227,12 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
                 </div>
               ))}
             </div>
-            <div className="flex justify-between pt-4 border-t border-border">
+            <div className="wizard-actions flex justify-between">
               <Button variant="outline" onClick={() => setStep(1)}>
                 Back
               </Button>
               <Button onClick={() => setStep(3)}>
-                Next: Obligations Review
+                Next · Review
               </Button>
             </div>
           </div>
@@ -241,7 +243,7 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
             {/* Risk class result banner */}
             <div className="bg-muted/40 border border-border p-4 rounded-xl flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-lg bg-primary/10 grid place-items-center shrink-0">
-                <Sparkles className="w-5 h-5 text-primary" />
+                <ShieldCheck className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider leading-none mb-1.5">Calculated Tier</p>
@@ -286,7 +288,7 @@ export function RegisterSystemModal({ isOpen, onClose, onRegistered }: RegisterS
             )}
 
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-            <div className="flex justify-between pt-4 border-t border-border">
+            <div className="wizard-actions flex justify-between">
               <Button variant="outline" onClick={() => setStep(2)}>
                 Back
               </Button>

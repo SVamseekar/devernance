@@ -17,7 +17,7 @@ interface ReleaseGateTableProps {
 export function ReleaseGateTable({ systems }: ReleaseGateTableProps) {
   const { data: openWorkflows = [] } = useOpenWorkflows();
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto registry-gates" role="region" aria-label="Release gates" tabIndex={0}>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border">
@@ -41,7 +41,7 @@ export function ReleaseGateTable({ systems }: ReleaseGateTableProps) {
                   <p className="text-xs text-muted-foreground mt-0.5">{system.owner}</p>
                 </td>
                 <td className="py-3.5 pr-4">
-                  <RiskBadge risk={system.riskClass} />
+                  <RiskBadge risk={system.riskClass.toLowerCase() as AiSystem["riskClass"]} />
                 </td>
                 <td className="py-3.5 pr-4">
                   <div className="flex items-center gap-2.5">

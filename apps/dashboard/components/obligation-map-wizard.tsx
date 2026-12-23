@@ -318,12 +318,13 @@ export function ObligationMapWizard({
           {question.required && <span className="text-amber-700 ml-1">*</span>}
         </label>
         <p className="text-[10px] text-muted-foreground leading-snug">{question.help}</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={question.label} className="flex flex-wrap gap-1.5">
           {question.options.map((opt) => {
             const selected = answers[question.id] === opt.value;
             return (
               <button
                 key={opt.value}
+                aria-pressed={selected}
                 type="button"
                 onClick={() => setAnswers((p) => ({ ...p, [question.id]: opt.value }))}
                 className={cn(
@@ -344,12 +345,13 @@ export function ObligationMapWizard({
 
   return (
     <Modal
+      step={step}
       isOpen={isOpen}
       onClose={onClose}
-      title="Suggested applicability / obligation map"
+      title="Obligation map"
       description={`${systemName} · Assisted determination (not legal advice)`}
     >
-      <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+      <div className="space-y-4">
         <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 p-3 flex gap-2.5">
           <Scale className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div>
@@ -365,16 +367,10 @@ export function ObligationMapWizard({
         {step === "intro" && (
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Answer a short questionnaire. The engine maps{" "}
-              <strong className="text-foreground font-semibold">suggested</strong> obligations
-              to control codes using ruleset{" "}
-              <span className="font-mono text-[11px]">{questionnaire.rulesetVersion}</span>.
-              Risk class is never changed automatically.
+              Your answers suggest which obligations and controls may apply to {systemName}.
+              A reviewer must confirm the results. Your registered risk class stays unchanged.
             </p>
-            <ul className="text-[11px] text-muted-foreground space-y-1 list-disc pl-4">
-              <li>Allowed: suggested applicability / obligation map</li>
-              <li>Never claimed: compliance, certification, official conformity</li>
-            </ul>
+            <p className="text-sm text-muted-foreground">Ruleset {questionnaire.rulesetVersion}</p>
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="outline" size="sm" onClick={onClose}>
                 Cancel
@@ -402,7 +398,7 @@ export function ObligationMapWizard({
                 {error}
               </p>
             )}
-            <div className="flex justify-between gap-2 pt-1">
+            <div className="wizard-actions flex justify-between gap-2">
               <Button variant="outline" size="sm" onClick={() => setStep("intro")}>
                 Back
               </Button>

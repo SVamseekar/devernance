@@ -1,7 +1,7 @@
 import { BookOpen, CheckCircle2, ListChecks, ScanSearch, SlidersHorizontal, UserCheck } from "lucide-react";
 
 import { MarketingPageShell } from "@/components/landing/marketing-page-shell";
-import { Band, Container, IconTile, PageHeader, SectionHeading } from "@/components/marketing/primitives";
+import { Band, Container, PageHeader, SectionHeading } from "@/components/marketing/primitives";
 import { marketingMetadata, webPageJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -75,7 +75,7 @@ export default function MethodPage() {
           <PageHeader
             tone="light"
             eyebrow="Methodology"
-            title="How we map and interpret."
+            title="How we map laws to controls"
             description="Evidence and readiness you can reproduce: a pinned corpus, mappings a person accepts, and checks that fail closed."
           />
         </Container>
@@ -83,12 +83,11 @@ export default function MethodPage() {
 
       <Band tone="light">
         <Container className="py-20 sm:py-24">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="divide-y divide-line border-y border-line">
             {principles.map((p) => (
-              <li key={p.title} className="rounded-2xl border border-line bg-white p-6">
-                <IconTile icon={p.icon} className="bg-brand-soft text-brand" />
-                <h2 className="mt-5 text-lg font-semibold text-ink">{p.title}</h2>
-                <p className="mt-2 text-sm text-ink-muted">{p.body}</p>
+              <li key={p.title} className="grid items-start gap-3 py-8 md:grid-cols-[1fr_1.6fr] md:gap-10">
+                <h2 className="flex items-center gap-4 text-2xl font-medium tracking-tight text-ink"><p.icon aria-hidden="true" className="size-6 shrink-0 text-brand" />{p.title}</h2>
+                <p className="max-w-prose text-[17px] leading-relaxed text-ink-muted">{p.body}</p>
               </li>
             ))}
           </ul>
@@ -98,9 +97,9 @@ export default function MethodPage() {
       <Band tone="light" muted className="border-t border-line">
         <Container className="py-20 sm:py-24">
           <SectionHeading tone="light" eyebrow="Limits" title="What we do not infer." />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-8 max-w-3xl divide-y divide-line border-y border-line">
             {limits.map((item) => (
-              <li key={item} className="rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink/85">
+              <li key={item} className="py-5 text-lg text-ink/85">
                 {item}
               </li>
             ))}

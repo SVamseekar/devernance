@@ -173,6 +173,8 @@ export function SiteHeader({ tone }: { tone: Tone }) {
 
   return (
     <header
+      data-tone={tone}
+      data-scrolled={scrolled}
       className={cn(
         "sticky top-0 z-40 transition-colors duration-200",
         // backdrop-blur would make the header the containing block of the fixed mobile drawer, so drop it while open.
@@ -187,7 +189,7 @@ export function SiteHeader({ tone }: { tone: Tone }) {
       )}
     >
       <div ref={navRef} className="relative" onMouseLeave={closeWithDelay}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="site-navigation mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5 text-[17px] font-bold tracking-tight" onClick={closeAll}>
             <DevernanceMark className="h-8 w-8" />
             {siteConfig.shortName}
@@ -254,13 +256,10 @@ export function SiteHeader({ tone }: { tone: Tone }) {
             >
               Sign in
             </Link>
-            <div className="hidden xl:block">
-              <DemoButton variant={onDark ? "outlineOnDark" : "outline"} className="h-10 px-4 text-sm" />
-            </div>
             <Link
               href="/signup"
               className={cn(
-                "inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold transition-colors",
+                "nav-signup inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold transition-colors",
                 onDark ? "bg-periwinkle text-navy-950 hover:bg-periwinkle-hover" : "bg-brand text-white hover:bg-brand-hover",
               )}
             >

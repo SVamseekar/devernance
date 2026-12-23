@@ -20,9 +20,12 @@ const ROLES = [
 
 export default function SettingsPage() {
   const qc = useQueryClient();
-  const users = useQuery({ queryKey: ["admin", "users"], queryFn: api.admin.users });
-  const invites = useQuery({ queryKey: ["admin", "invites"], queryFn: api.admin.invites });
-  const ops = useQuery({ queryKey: ["ops", "readiness"], queryFn: api.ops.readiness });
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: api.me, retry: false });
+  const admin = me?.role === "ADMIN";
+  const canManageKeys = admin || me?.role === "AI_ENGINEERING_LEAD";
+  const users = useQuery({ enabled: admin, queryKey: ["admin", "users"], queryFn: api.admin.users });
+  const invites = useQuery({ enabled: admin, queryKey: ["admin", "invites"], queryFn: api.admin.invites });
+  const ops = useQuery({ enabled: admin, queryKey: ["ops", "readiness"], queryFn: api.ops.readiness });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<(typeof ROLES)[number]>("COMPLIANCE_OFFICER");
   const [invitedEmail, setInvitedEmail] = useState<string | null>(null);
@@ -37,16 +40,24 @@ export default function SettingsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="desk-surface">
+      <nav className="settings-index" aria-label="Workspace settings">
+        <a href="#members">Members</a>
+        <a href="#billing">Billing</a>
+        {canManageKeys && <a href="#api-keys">API keys</a>}
+        {!me?.demo && <a href="#legal">Legal</a>}
+        {admin && !me?.demo && <a href="#data">Export and delete</a>}
+        {admin && <a href="#operations">Operations</a>}
+      </nav>
+      <Card id="members">
         <CardHeader>
-          <CardTitle>Workspace users</CardTitle>
+          <CardTitle>Workspace members</CardTitle>
           <CardDescription>
-            Invite colleagues by email. Each invitation link goes to the invitee only.
-            Only workspace admins can invite. Auditors and legal counsel are free viewers.
+            {admin ? "Invite colleagues by email. Auditors and legal counsel are free viewers." : "Ask a workspace admin to invite a colleague or view the member list."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {admin && <>
           <form
             className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
@@ -73,7 +84,7 @@ export default function SettingsPage() {
               >
                 {ROLES.map((r) => (
                   <option key={r} value={r}>
-                    {r}
+                    {r.replaceAll("_", " ")}
                   </option>
                 ))}
               </select>
@@ -84,7 +95,7 @@ export default function SettingsPage() {
           </form>
           {invite.isError && (
             <p className="text-xs text-destructive">
-              Invite failed. You need the ADMIN role.
+              Could not send the invitation. Check the email address and try again.
             </p>
           )}
           {invitedEmail && (
@@ -94,8 +105,8 @@ export default function SettingsPage() {
           )}
           <ul className="text-sm">
             {(users.data ?? []).map((user) => (
-              <li key={user.id} className="border-b border-border py-2">
-                {user.email} · {user.role}
+              <li key={user.id} className="member-row">
+                {user.email} <span>{user.role.replaceAll("_", " ")}</span>
               </li>
             ))}
           </ul>
@@ -104,25 +115,26 @@ export default function SettingsPage() {
               Open invites: {invites.data?.map((i) => i.email).join(", ")}
             </p>
           )}
+          </>}
         </CardContent>
       </Card>
 
       <BillingCard />
-      <ApiKeysCard />
+      {canManageKeys && <ApiKeysCard />}
       <LegalCard />
 
       <DangerZoneCard />
 
-      <Card>
+      {admin && <Card id="operations">
         <CardHeader>
           <CardTitle>Operator checklist</CardTitle>
           <CardDescription>
-            Not an SLA or SOC 2. ADMIN only.
+            Admin checks for deployment readiness. These checks do not establish an SLA or SOC 2 compliance.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {ops.isError && (
-            <p className="text-xs text-muted-foreground">Ops checklist requires ADMIN.</p>
+            <p className="text-xs text-muted-foreground">Could not load the operator checklist.</p>
           )}
           {ops.data && (
             <div className="space-y-2 text-sm">
@@ -147,7 +159,7 @@ export default function SettingsPage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

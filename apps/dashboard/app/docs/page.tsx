@@ -57,12 +57,12 @@ function Step({ n, id, title, children }: { n: number; id: string; title: string
   return (
     <section id={id} className="scroll-mt-28">
       <h2 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-ink">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm text-white">
-          {n}
+        <span className="shrink-0 font-medium text-brand">
+          {n}.
         </span>
         {title}
       </h2>
-      <div className="mt-4 space-y-4 text-ink/85">{children}</div>
+      <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-ink/85">{children}</div>
     </section>
   );
 }
@@ -86,9 +86,9 @@ export default function DocsPage() {
         <Container className="pt-10 pb-20 sm:pt-12">
           <PageHeader tone="light" eyebrow="Docs" title="Gate your first AI release." description={description} />
 
-          <div className="mt-12 grid gap-12 lg:grid-cols-[14rem_minmax(0,1fr)]">
-            <nav aria-label="On this page" className="hidden lg:block">
-              <ol className="sticky top-28 space-y-2 text-sm">
+          <div className="mt-12 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+            <nav aria-label="On this page" className="border-y border-line py-5 lg:border-0 lg:py-0">
+              <ol className="grid gap-3 text-sm sm:grid-cols-2 lg:sticky lg:top-28 lg:grid-cols-1">
                 {steps.map((s, i) => (
                   <li key={s.id}>
                     <a href={`#${s.id}`} className="text-ink-muted hover:text-brand">

@@ -4,7 +4,6 @@ import type { DataContractStatus } from "@/lib/types";
 
 export interface SourceNodeData {
   label: string;
-  owner: string;
 }
 
 export interface ContractNodeData {
@@ -23,10 +22,9 @@ export interface SystemNodeData {
 export function SourceNode({ data }: NodeProps) {
   const d = data as unknown as SourceNodeData;
   return (
-    <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-sm min-w-[140px]">
+    <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-sm w-[190px]">
       <p className="text-xs font-bold uppercase text-muted-foreground mb-0.5">Data Source</p>
-      <p className="text-sm font-semibold">{d.label}</p>
-      <p className="text-xs text-muted-foreground">{d.owner}</p>
+      <p className="text-sm font-semibold" title={d.label}><span className="line-clamp-2">{d.label}</span></p>
       <Handle type="source" position={Position.Right} className="!bg-border" />
     </div>
   );
@@ -37,7 +35,7 @@ export function ContractNode({ data }: NodeProps) {
   return (
     <div
       className={cn(
-        "bg-card border rounded-lg px-3 py-2 shadow-sm min-w-[160px]",
+        "bg-card border rounded-lg px-3 py-2 shadow-sm w-[248px]",
         d.status === "BREACH"
           ? "border-red-400 dark:border-red-700"
           : d.status === "WARNING"
@@ -48,9 +46,9 @@ export function ContractNode({ data }: NodeProps) {
       <Handle type="target" position={Position.Left} className="!bg-border" />
       <p className="text-xs font-bold uppercase text-muted-foreground mb-0.5">Contract</p>
       <p className={cn("text-xs font-bold mb-0.5", contractStatusColor(d.status))}>{d.status}</p>
-      <p className="text-sm font-mono font-semibold">{d.label}</p>
+      <p className="text-sm font-semibold" title={d.label}><span className="line-clamp-2">{d.label}</span></p>
       <p className="text-xs text-muted-foreground">
-        v{d.version} · {d.coverage}% coverage
+        {d.version} · {d.coverage}% coverage
       </p>
       <Handle type="source" position={Position.Right} className="!bg-border" />
     </div>
@@ -62,7 +60,7 @@ export function SystemNode({ data }: NodeProps) {
   return (
     <div
       className={cn(
-        "bg-card border rounded-lg px-3 py-2 shadow-sm min-w-[160px]",
+        "bg-card border rounded-lg px-3 py-2 shadow-sm w-[248px]",
         d.decision === "Blocked"
           ? "border-red-400 dark:border-red-700"
           : d.decision === "Review"
@@ -84,7 +82,7 @@ export function SystemNode({ data }: NodeProps) {
       >
         {d.decision}
       </p>
-      <p className="text-sm font-semibold">{d.label}</p>
+      <p className="text-sm font-semibold" title={d.label}><span className="line-clamp-2">{d.label}</span></p>
       <p className="text-xs text-muted-foreground">{d.owner}</p>
     </div>
   );

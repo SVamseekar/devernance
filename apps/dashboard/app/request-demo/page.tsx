@@ -44,7 +44,7 @@ export default function RequestDemoPage() {
               <PageHeader
                 tone="light"
                 eyebrow="Request a demo"
-                title="Let's walk through your use case."
+                title="Walk through a release with us"
                 description={`See how ${siteConfig.shortName} can help you ship AI features with confidence.`}
               />
               <ul className="mt-8 space-y-3">

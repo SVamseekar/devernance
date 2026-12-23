@@ -47,7 +47,7 @@ export function ApiKeysCard() {
   }
 
   return (
-    <Card>
+    <Card id="api-keys">
       <CardHeader>
         <CardTitle>API keys</CardTitle>
         <CardDescription>
@@ -153,7 +153,7 @@ export function ApiKeysCard() {
           </ul>
         )}
 
-        <pre className="overflow-x-auto rounded-lg bg-muted px-3 py-3 text-xs">{releaseGateWorkflow(undefined, siteConfig.appUrl)}</pre>
+        <pre tabIndex={0} aria-label="Release gate workflow" className="overflow-x-auto rounded-lg bg-muted px-3 py-3 text-xs">{releaseGateWorkflow(undefined, siteConfig.appUrl)}</pre>
       </CardContent>
     </Card>
   );

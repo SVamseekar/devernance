@@ -16,8 +16,8 @@ test("register a system, upload evidence, see the gate, export the pack", async 
   await page.getByPlaceholder(/underwriting copilot/i).fill(name);
   await page.getByLabel(/^owner$/i).fill("Claims Ops");
   await page.getByLabel(/^purpose$/i).fill("Prioritise and route insurance claims");
-  await page.getByRole("button", { name: /next/i }).click();
-  await page.getByRole("button", { name: /next/i }).click();
+  await page.getByRole("button", { name: /^next/i }).click();
+  await page.getByRole("button", { name: /^next/i }).click();
   await page.getByRole("button", { name: /register system/i }).click();
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 
@@ -65,9 +65,22 @@ test("sign up, confirm the email, and finish onboarding", async ({ page }) => {
   await page.getByLabel(/^purpose/i).fill("Answer customer questions");
   await page.getByRole("button", { name: /register system/i }).click();
   await expect(page.getByText(/release decision/i)).toBeVisible();
-  await page.getByRole("button", { name: /next: gate your pipeline/i }).click();
+  await page.getByRole("button", { name: /^next.*connect ci/i }).click();
   await page.getByRole("button", { name: /create ci key/i }).click();
   await expect(page.getByLabel(/new ci key/i)).toHaveValue(/^dvn_/);
   await page.getByRole("button", { name: /^done$/i }).click();
   await page.waitForURL(/\/command/);
+});
+
+test("showing and hiding a password keeps the value without submitting", async ({ page }) => {
+  await page.goto("/login");
+  const field = page.getByLabel("Password", { exact: true });
+  await field.fill("visible only by request");
+  await expect(field).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(field).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).press("Enter");
+  await expect(field).toHaveAttribute("type", "password");
+  await expect(field).toHaveValue("visible only by request");
+  await expect(page).toHaveURL(/\/login$/);
 });

@@ -4,9 +4,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { DemoBanner } from "@/components/demo-banner";
 import { PlanLimitPrompt } from "@/components/plan-limit-prompt";
-import { Sidebar } from "@/components/sidebar";
-import { Header } from "@/components/header";
-import { normaliseDecision } from "@/lib/utils";
+import { DashboardFrame } from "./dashboard-frame";
 import { useDashboard } from "@/context/dashboard-context";
 import { SystemDetailsSheet, ContractDetailsSheet } from "@/components/details-sheets";
 import { api } from "@/lib/api";
@@ -15,68 +13,22 @@ import { isLiveEntityId } from "@/lib/ids";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 
-const PAGE_META: Record<string, { title: string; subtitle: string }> = {
-  "/command": {
-    title: "Command Centre",
-    subtitle: "Live compliance posture, release gate status, and risk overview across all AI systems.",
-  },
-  "/systems": {
-    title: "AI System Registry",
-    subtitle: "Inventory of providers, deployers, risk classifications, and EU Act obligations.",
-  },
-  "/governance": {
-    title: "Governance Runtime",
-    subtitle: "Policies applied as code, runtime decisions for agents, human approvals of high-impact actions, and drift.",
-  },
-  "/approvals": {
-    title: "Approval Workflows",
-    subtitle: "Review and sign off AI system releases. Staged approvals for engineering, compliance, and legal.",
-  },
-  "/evidence": {
-    title: "Compliance Evidence",
-    subtitle: "Upload and query policies, DPIAs, model cards, and vendor documentation with citations.",
-  },
-  "/evals": {
-    title: "Eval Gates",
-    subtitle: "Article 72 stand-in until 2 Sep 2027: eval drift. The Commission template is not included.",
-  },
-  "/contracts": {
-    title: "Data Contracts",
-    subtitle: "Article 72 stand-in until 2 Sep 2027: contract drift. The Commission template is not included.",
-  },
-  "/audit": {
-    title: "Audit Ledger",
-    subtitle: "Append-only record of evidence checks, approvals, overrides, and release decisions.",
-  },
-  "/reg-monitor": {
-    title: "Regulatory Change Monitor",
-    subtitle: "Article 72 stand-in until 2 Sep 2027: reg-monitor diff. The Commission template is not included.",
-  },
-  "/corpus": {
-    title: "Law corpus",
-    subtitle: "English Formex provisions with force dates. Guidance is stored as interpretation, not as statute.",
-  },
-  "/proposals": {
-    title: "Proposal queue",
-    subtitle: "Tenant-scoped links a compliance officer or admin can accept or reject.",
-  },
-  "/readiness": {
-    title: "Readiness",
-    subtitle: "Evidence count for this system and this corpus version.",
-  },
-  "/public-claims": {
-    title: "Public-claims teasers",
-    subtitle:
-      "Four EU firms reconstructed from public pages. Not customers. Evgraph fails closed when approval or dataset license is unpublished.",
-  },
-  "/onboarding": {
-    title: "Get started",
-    subtitle: "Register your first AI system, see what applies, and gate your pipeline.",
-  },
-  "/settings": {
-    title: "Workspace",
-    subtitle: "Users, invites, and workspace settings.",
-  },
+const titles: Record<string, string> = {
+  "/command": "Command Centre",
+  "/systems": "AI Systems",
+  "/governance": "Governance",
+  "/approvals": "Approvals",
+  "/evidence": "Evidence",
+  "/evals": "Eval Gates",
+  "/contracts": "Data Contracts",
+  "/audit": "Audit Log",
+  "/reg-monitor": "Regulatory monitor",
+  "/corpus": "Law corpus",
+  "/proposals": "Proposal queue",
+  "/readiness": "Readiness",
+  "/public-claims": "Public claims",
+  "/onboarding": "Get started",
+  "/settings": "Workspace",
 };
 
 function downloadJson(filename: string, payload: unknown) {
@@ -118,20 +70,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sheetDriftEvents =
     selectedContract && isLiveEntityId(selectedContract.id) ? liveContractDrift : driftEvents;
 
-  const blockedCount = allSystems.filter(
-    (s) => normaliseDecision(s.releaseDecision) === "Blocked"
-  ).length;
+  const overview = ["/command", "/systems", "/readiness"].includes(pathname);
 
-  const meta = PAGE_META[pathname] ?? PAGE_META["/command"];
-
-  function resolveExportTarget() {
-    if (selectedSystem) return selectedSystem;
-    if (allSystems.length > 0) return allSystems[0];
-    return null;
-  }
-
-  async function handleExportJson() {
-    const target = resolveExportTarget();
+  async function handleExportJson(systemId: string) {
+    const target = allSystems.find((s) => s.id === systemId);
     if (!target) {
       setExportError("Register an AI system before exporting an evidence pack.");
       return;
@@ -155,8 +97,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function handleExportPdf() {
-    const target = resolveExportTarget();
+  async function handleExportPdf(systemId: string) {
+    const target = allSystems.find((s) => s.id === systemId);
     if (!target) {
       setExportError("Register an AI system before exporting an evidence pack.");
       return;
@@ -178,26 +120,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  function handleRunControls() {
-    window.location.reload();
-  }
-
   return (
-    <div className="min-h-screen bg-background">
-      <Sidebar blockedCount={blockedCount} />
-      <main className="ml-56 px-8 py-7">
+    <div className="min-h-screen bg-background dashboard-root">
+      <DashboardFrame
+        title={titles[pathname] ?? "Devernance"}
+        busy={exportBusy}
+        onJson={handleExportJson}
+        onPdf={handleExportPdf}
+      >
         <DemoBanner />
         <PlanLimitPrompt />
-        <Header
-          title={meta.title}
-          subtitle={meta.subtitle}
-          onExportJson={handleExportJson}
-          onExportPdf={handleExportPdf}
-          onRunControls={handleRunControls}
-          exportBusy={exportBusy}
-        />
-        {children}
-      </main>
+        {overview ? children : <div className="desk" data-page={pathname.slice(1)}>{children}</div>}
+      </DashboardFrame>
 
       <SystemDetailsSheet
         system={selectedSystem}
@@ -220,7 +154,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         title={`Evidence pack exported (${sealModal?.format ?? ""})`}
         description={
           sealModal
-            ? `Sealed pack for ${sealModal.systemName}. JSON is the primary machine-readable format; PDF is a Phase 6 human-readable export.`
+            ? `Sealed pack for ${sealModal.systemName}. Review the file before sharing it.`
             : undefined
         }
       >

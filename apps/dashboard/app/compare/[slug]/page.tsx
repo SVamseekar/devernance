@@ -52,7 +52,7 @@ export default async function ComparePage({ params }: Params) {
           </div>
 
           <div className="mt-10 overflow-x-auto rounded-2xl border border-line bg-white">
-            <table className="w-full min-w-[44rem] text-left text-sm">
+            <table className="comparison w-full text-left text-sm">
               <thead className="bg-mist text-ink-muted">
                 <tr>
                   <th scope="col" className="w-40 px-4 py-3 font-semibold">
@@ -72,8 +72,8 @@ export default async function ComparePage({ params }: Params) {
                     <th scope="row" className="px-4 py-4 font-semibold text-ink">
                       {row.aspect}
                     </th>
-                    <td className="px-4 py-4 text-ink/85">{row.us}</td>
-                    <td className="px-4 py-4 text-ink/85">
+                    <td data-label={siteConfig.shortName} className="px-4 py-4 text-ink/85">{row.us}</td>
+                    <td data-label={page.themLabel} className="px-4 py-4 text-ink/85">
                       {row.them}
                       {row.source ? <SourceLink source={row.source} /> : null}
                     </td>
@@ -84,9 +84,9 @@ export default async function ComparePage({ params }: Params) {
           </div>
 
           <h2 className="mt-16 text-2xl font-bold tracking-tight text-ink">Who should choose which</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <ChoiceCard title={`Choose ${siteConfig.shortName} if`} items={page.chooseUs} />
-            <ChoiceCard title={`Choose ${page.themChoice} if`} items={page.chooseThem} />
+          <div className="mt-6 grid gap-10 md:grid-cols-2">
+            <ChoiceList title={`Choose ${siteConfig.shortName} if`} items={page.chooseUs} />
+            <ChoiceList title={`Choose ${page.themChoice} if`} items={page.chooseThem} />
           </div>
 
           <div className="mt-16 max-w-3xl text-sm text-ink-muted">
@@ -135,10 +135,10 @@ function SourceLink({ source }: { source: CompareSource }) {
   );
 }
 
-function ChoiceCard({ title, items }: { title: string; items: string[] }) {
+function ChoiceList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-6">
-      <h3 className="font-semibold text-ink">{title}</h3>
+    <div className="border-t border-line pt-6">
+      <h3 className="text-xl font-medium tracking-tight text-ink">{title}</h3>
       <ul className="mt-4 space-y-3">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-3 text-sm text-ink/85">

@@ -45,7 +45,7 @@ export default async function BlogPostPage({ params }: Params) {
         <Container className="pt-10 pb-12 sm:pt-12">
           <PageHeader
             tone="light"
-            eyebrow={categoryLabel[post.category]}
+            className="mx-auto"
             title={post.title}
             description={post.excerpt}
             crumbs={[
@@ -64,12 +64,17 @@ export default async function BlogPostPage({ params }: Params) {
       <Band tone="light">
         <Container className="py-12 sm:py-16">
           <BlogCover post={post} priority className="mx-auto aspect-[21/9] max-w-4xl rounded-2xl" />
-          <article className="mx-auto mt-12 max-w-2xl space-y-5 text-[17px] leading-relaxed text-ink/90">
+          <div className="reading-layout mt-12">
+            <nav aria-label="In this article">
+              {post.body.map((block, i) => block.type === "h2" && <a key={i} href={`#part-${i}`}>{block.text}</a>)}
+              {post.sources.length > 0 && <a href="#sources">Sources</a>}
+            </nav>
+          <article className="story-body space-y-5">
             {post.body.map((block, i) => {
               switch (block.type) {
                 case "h2":
                   return (
-                    <h2 key={i} className="pt-4 text-2xl font-bold tracking-tight text-ink">
+                    <h2 id={`part-${i}`} key={i} className="pt-4 text-2xl font-bold tracking-tight text-ink">
                       {block.text}
                     </h2>
                   );
@@ -83,9 +88,9 @@ export default async function BlogPostPage({ params }: Params) {
                   );
                 case "code":
                   return (
-                    <pre
+                    <pre tabIndex={0}
                       key={i}
-                      className="overflow-x-auto rounded-xl bg-navy-950 p-5 font-mono text-[13px] leading-6 text-[#c9d4ff]"
+                      className="overflow-x-auto rounded-xl bg-navy-950 p-5 font-mono text-sm leading-6 text-[#c9d4ff]"
                     >
                       <code>{block.text}</code>
                     </pre>
@@ -95,7 +100,7 @@ export default async function BlogPostPage({ params }: Params) {
               }
             })}
             {post.sources.length ? (
-              <aside className="mt-10 rounded-xl border border-line bg-mist p-5 text-sm">
+              <aside id="sources" className="mt-10 border-t border-line text-sm">
                 <h2 className="font-semibold text-ink">Sources</h2>
                 <ul className="mt-2 space-y-1">
                   {post.sources.map((s) => (
@@ -113,6 +118,7 @@ export default async function BlogPostPage({ params }: Params) {
               systems.
             </p>
           </article>
+          </div>
         </Container>
       </Band>
 
@@ -120,7 +126,7 @@ export default async function BlogPostPage({ params }: Params) {
         <Band tone="light" muted className="border-t border-line">
           <Container className="py-16">
             <h2 className="text-2xl font-bold tracking-tight text-ink">More from the blog</h2>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid max-w-5xl gap-10 sm:grid-cols-2">
               {more.map((p) => (
                 <li key={p.slug} className="relative flex">
                   <BlogCard post={p} />

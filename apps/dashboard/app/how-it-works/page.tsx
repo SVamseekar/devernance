@@ -6,7 +6,7 @@ import { SignalFlow } from "@/components/marketing/mockups";
 import {
   Band,
   Container,
-  DecisionTile,
+  DecisionRow,
   IllustrativeNote,
   PageHeader,
   SectionHeading,
@@ -60,21 +60,17 @@ export default function HowItWorksPage() {
               <PageHeader
                 tone="dark"
                 eyebrow="How it works"
-                title="A clear path from code to an evidence-backed release."
+                title="How a release decision works"
                 description="Turn complex regulatory requirements into a practical, evidence-based engineering process. Five signals, one decision."
               />
               <ol className="relative mt-10 space-y-6">
-                <span
-                  aria-hidden="true"
-                  className="absolute top-5 bottom-5 left-[21px] w-px bg-gradient-to-b from-periwinkle/60 to-periwinkle/10"
-                />
                 {steps.map((step, i) => (
                   <li key={step.title} className="relative flex gap-5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#c9d1ff] text-base font-bold text-navy-950 shadow-[0_0_30px_-6px_rgb(123_140_255/0.8)]">
+                    <span className="w-6 shrink-0 text-xl font-medium tabular-nums text-periwinkle">
                       {i + 1}
                     </span>
-                    <div className="pt-1">
-                      <h2 className="text-base font-semibold text-white">{step.title}</h2>
+                    <div className="pt-0.5">
+                      <h2 className="text-xl font-medium text-white">{step.title}</h2>
                       <p className="mt-0.5 text-sm text-on-dark-muted">{step.body}</p>
                     </div>
                   </li>
@@ -90,7 +86,7 @@ export default function HowItWorksPage() {
             <CodeTabs
               tabs={gateSnippets}
               status={
-                <span className="inline-flex items-center gap-2 rounded-lg border border-pass/40 bg-[#0b2a1c] px-3 py-1.5 text-xs font-semibold text-[#4ade80]">
+                <span className="inline-flex items-center gap-2 py-1.5 text-xs font-semibold text-[#4ade80]">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   All mandatory controls satisfied
                 </span>
@@ -108,14 +104,13 @@ export default function HowItWorksPage() {
             title="Three outcomes, each with its reasons."
             description="Every decision lists the controls behind it, so the next step is obvious."
           />
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+          <ul className="mt-10 divide-y divide-line border-y border-line">
             {releaseDecisionMeanings.map((d) => (
               <li key={d.decision}>
-                <DecisionTile
+                <DecisionRow
                   decision={d.decision}
                   meta={`Exit code ${exitCodes.find((e) => e.decision === d.decision)?.code}`}
                   detail={d.meaning}
-                  className="h-full"
                 />
               </li>
             ))}

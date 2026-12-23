@@ -179,7 +179,7 @@ export function SignupForm({ planIntent = null }: { planIntent?: PlanIntent | nu
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs">
-          <span className="bg-white px-3 font-medium uppercase tracking-wider text-muted-foreground">or sign up with</span>
+          <span className="bg-white px-3 font-medium text-muted-foreground">or sign up with</span>
         </div>
       </div>
       <OAuthButtons next="/onboarding" disabled={busy} />

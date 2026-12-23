@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { useExportSelection } from "@/components/dashboard-frame";
+
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -24,7 +27,10 @@ export default function EvalsPage() {
   const evalDatasets = datasetRows.map((d) => d.name);
   const qc = useQueryClient();
 
-  const [selectedSystemId, setSelectedSystemId] = useState(systems[0]?.id ?? "");
+  const requested = useSearchParams().get("systemId");
+  const [picked, setSelectedSystemId] = useState(requested ?? "");
+  const selectedSystemId = systems.find(s => s.id === picked)?.id ?? systems[0]?.id ?? "";
+  useExportSelection(selectedSystemId);
   const [dataset, setDataset] = useState("");
   const activeDataset = dataset || evalDatasets[0] || "";
   const [threshold, setThreshold] = useState(85);
@@ -100,25 +106,27 @@ export default function EvalsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Article 72 stand-in until 2 Sep 2027: eval drift. The Commission template is not included.
-      </p>
-      <div className="grid grid-cols-2 gap-4">
+    <div className="desk-surface">
+      <div className="work-pair">
         <Card>
           <CardHeader>
             <CardTitle>Queue an eval run</CardTitle>
             <CardDescription>
-              Record which model and prompt version is being evaluated. Your harness reports faithfulness, relevance,
-              safety refusal and bias-slice results; safety and bias each have their own floor.
+              Choose the dataset and versions. Your evaluation harness reports the results.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleRun} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">System</label>
-                <Select value={selectedSystemId} onValueChange={(v) => v && setSelectedSystemId(v)}>
-                  <SelectTrigger aria-label="System"><SelectValue /></SelectTrigger>
+                <Select disabled={running} value={selectedSystemId} onValueChange={v => {
+                  if (v && v !== selectedSystemId) {
+                    setSelectedSystemId(v);
+                    setQueuedRunId(null);
+                    setConsoleLines([]);
+                  }
+                }}>
+                  <SelectTrigger aria-label="System"><SelectValue>{systems.find(s => s.id === selectedSystemId)?.name ?? "Choose a system"}</SelectValue></SelectTrigger>
                   <SelectContent>
                     {systems.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                   </SelectContent>
@@ -135,7 +143,7 @@ export default function EvalsPage() {
                     className="text-[10px] font-semibold text-primary underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Register Dataset
+                    New dataset
                   </button>
                 </div>
                 <Select value={activeDataset} onValueChange={(v) => v && setDataset(v)}>
@@ -149,7 +157,7 @@ export default function EvalsPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="eval-model-version" className="text-xs font-medium text-muted-foreground">Model version</label>
                   <input
@@ -178,7 +186,7 @@ export default function EvalsPage() {
                 />
               </div>
               <div className="flex gap-2">
-                <Button type="submit" disabled={running}>
+                <Button type="submit" disabled={running || !activeDataset || !selectedSystemId}>
                   {running ? "Queueing…" : "Queue eval run"}
                 </Button>
                 <Button type="button" variant="outline" disabled={!queuedRunId} onClick={handleCheck}>
@@ -192,19 +200,19 @@ export default function EvalsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Run status</CardTitle>
-            <CardDescription>The queued run, then the measured result once your harness reports it.</CardDescription>
+            <CardDescription>Check the latest result for this run.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="min-h-60 max-h-72 overflow-auto rounded-lg bg-zinc-950 text-emerald-400 font-mono text-xs p-4 leading-loose">
+            <div role="log" aria-label="Eval run output" tabIndex={0} className="run-console">
               {consoleLines.length === 0
-                ? <span className="text-zinc-400">No run queued yet.</span>
+                ? <span className="text-muted-foreground">Queue a run to see its ID and reporting instructions.</span>
                 : consoleLines.map((line, i) => <div key={i}>{line}</div>)
               }
             </div>
             {queuedRunId && (
               <div className="mt-3 space-y-1.5">
                 <p className="text-xs font-medium text-muted-foreground">Report the result from your harness or CI</p>
-                <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-3 text-[11px] leading-relaxed text-zinc-100">
+                <pre tabIndex={0} aria-label="Report the eval result" className="overflow-x-auto rounded-lg bg-zinc-950 p-3 text-[11px] leading-relaxed text-zinc-100">
                   {evalCallbackSnippet(queuedRunId)}
                 </pre>
               </div>
@@ -220,14 +228,14 @@ export default function EvalsPage() {
             <CardDescription>Runs waiting for a reported result, and runs that failed.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { label: "Queued",      count: operations.queued ?? 0,                    color: "text-foreground" },
                 { label: "Running",     count: operations.running ?? 0,                   color: "text-primary" },
                 { label: "Retryable",   count: (operations.retryQueue ?? []).length,      color: "text-amber-700 dark:text-amber-400" },
                 { label: "Dead Letter", count: (operations.deadLetter ?? []).length,      color: "text-red-700 dark:text-red-400" },
               ].map((op) => (
-                <div key={op.label} className="bg-muted/40 rounded-xl px-4 py-3.5">
+                <div key={op.label} className="queue-count">
                   <p className={cn("text-2xl font-bold", op.color)}>{op.count}</p>
                   <p className="text-xs text-muted-foreground mt-1">{op.label}</p>
                 </div>
@@ -237,6 +245,7 @@ export default function EvalsPage() {
         </Card>
       )}
 
+      <p className="desk-note">Eval drift is an interim Article 72 measure until 2 Sep 2027. The Commission template is not included.</p>
       {/* Dataset Registration Modal */}
       <Modal
         isOpen={isModalOpen}
@@ -291,7 +300,7 @@ export default function EvalsPage() {
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={!newDsName}>
-              Register Dataset
+              New dataset
             </Button>
           </div>
         </form>

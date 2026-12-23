@@ -1,313 +1,165 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { ReadinessRing } from "@/components/readiness-ring";
+import { ArrowUpRight, ChevronDown, FileJson, FileText } from "lucide-react";
+import Link from "next/link";
 import { AuAdmCard } from "@/components/au-adm-card";
-import { useDashboard } from "@/context/dashboard-context";
+import { SystemPicker } from "@/components/workspace-controls";
+import { useExportSelection } from "@/components/dashboard-frame";
 import { useCertificationReadiness } from "@/hooks/use-certification-readiness";
+import { useSystems } from "@/hooks/use-systems";
 import { useAssessment } from "@/hooks/use-assessment";
 import { api } from "@/lib/api";
 import { isLiveEntityId } from "@/lib/ids";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  FileDown,
-  ShieldCheck,
-} from "lucide-react";
+import type { CertificationReadiness, ReadinessGap } from "@/lib/types";
 
-const CTA_HREF: Record<string, string> = {
-  evidence: "/evidence",
-  controls: "/systems",
-  eval: "/evals",
-  contracts: "/contracts",
-  approvals: "/approvals",
-  determination: "/systems",
-  oversight: "/evidence",
-  risk: "/systems",
-  audit_chain: "/audit",
-  release_gate: "/systems",
+const destinations: Record<string, string> = {
+  evidence: "/evidence", eval: "/evals", contracts: "/contracts", approvals: "/approvals",
+  oversight: "/evidence", audit_chain: "/audit",
 };
 
-export default function ReadinessPage() {
+const labels = {
+  GAPS: "Gaps remain", NOT_READY: "Not ready", READY_FOR_REVIEW: "Ready for review",
+};
+
+function Score({ report }: { report: CertificationReadiness }) {
   return (
-    <Suspense
-      fallback={
-        <div className="text-sm text-muted-foreground p-4">Loading readiness…</div>
-      }
-    >
-      <ReadinessPageInner />
-    </Suspense>
+    <section className="readiness-score">
+      <h2>Readiness score</h2>
+      <div className="readiness-dial">
+        <svg viewBox="0 0 240 192" aria-hidden="true">
+          {Array.from({length: 100}, (_, i) => (
+            <line key={i} x1="120" x2="120" y1="6" y2={i % 10 ? 22 : 30}
+              stroke={i < report.score ? "white" : "#ffffff40"} strokeWidth="3.5"
+              transform={"rotate(" + (-125 + i * 250 / 99) + " 120 120)"}/>
+          ))}
+        </svg>
+        <strong>{report.score}<small> / 100</small></strong>
+      </div>
+      <p>{labels[report.readinessStatus]}</p>
+      <small>This score guides human review. It does not certify compliance.</small>
+    </section>
   );
 }
 
-function Count({ label, value }: { label: string; value: number }) {
+function Gaps({ gaps, id }: { gaps: ReadinessGap[]; id: string }) {
+  const [severity, setSeverity] = useState("");
+  const visible = gaps.filter(g => !severity || g.severity === severity);
   return (
-    <div className="rounded-lg border border-border px-3 py-2">
-      <p className="text-lg font-semibold tabular-nums">{value}</p>
-      <p className="text-[10px] text-muted-foreground">{label}</p>
-    </div>
+    <section className="cc-panel">
+      <div className="cc-title">
+        <h2>Open gaps ({visible.length})</h2>
+        {!!gaps.length && <select className="workspace-select" aria-label="Filter gaps by severity"
+          value={severity} onChange={e => setSeverity(e.target.value)}>
+          <option value="">All severities</option>
+          {["CRITICAL", "HIGH", "MEDIUM", "LOW"].filter(s => gaps.some(g => g.severity === s))
+            .map(s => <option value={s} key={s}>{s[0]+s.slice(1).toLowerCase()}</option>)}
+        </select>}
+      </div>
+      {!visible.length && <p className="px-6 pb-5">No matching gaps. Human review is still required.</p>}
+      {visible.map(g => {
+        const path = destinations[g.dimension] ?? "/systems";
+        return (
+          <div key={g.code + g.message} className="gap-row">
+            <span data-severity={g.severity}>{g.severity.toLowerCase()}</span>
+            <div>
+              <strong>{g.message}</strong>
+              <p>{g.remediationHint}</p>
+              <code>{g.code}</code>
+            </div>
+            <Link className="cc-btn" href={path + "?systemId=" + encodeURIComponent(id)}>
+              {path.slice(1)}<ArrowUpRight size={16}/>
+            </Link>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
-function ReadinessPageInner() {
-  const { allSystems } = useDashboard();
-  const searchParams = useSearchParams();
-  const liveSystems = useMemo(
-    () => allSystems.filter((system) => isLiveEntityId(system.id)),
-    [allSystems]
-  );
-  const [pickedId, setPickedId] = useState(searchParams.get("systemId") ?? "");
-  const systemId = liveSystems.some((system) => system.id === pickedId)
-    ? pickedId
-    : (liveSystems[0]?.id ?? "");
-  const { data, isError, isFetching } = useCertificationReadiness(systemId || null);
-  const assessment = useAssessment(systemId || null);
-  const [exporting, setExporting] = useState(false);
+function Readiness() {
+  const registry = useSystems();
+  const systems = registry.data?.filter(s => isLiveEntityId(s.id)) ?? [];
+  const picked = useSearchParams().get("systemId");
+  const id = systems.find(s => s.id === (picked ?? systems[0]?.id))?.id ?? "";
+  useExportSelection(id);
+  const report = useCertificationReadiness(id);
+  const data = report.isPlaceholderData ? undefined : report.data;
+  const assessment = useAssessment(id);
+  const [exporting, setExporting] = useState("");
+  const [error, setError] = useState(false);
 
-  const selectedName = useMemo(
-    () => allSystems.find((s) => s.id === systemId)?.name ?? data?.systemName,
-    [allSystems, systemId, data?.systemName]
-  );
-
-  async function handleExport(format: "json" | "pdf") {
-    if (!systemId) return;
-    setExporting(true);
+  async function download(format: "json" | "pdf") {
+    if (!id || !data) return;
+    setError(false);
+    setExporting(format);
     try {
-      await api.systems.certificationReadinessExport(systemId, format);
+      await api.systems.certificationReadinessExport(id, format);
     } catch {
-      // offline / mock
+      setError(true);
     } finally {
-      setExporting(false);
+      setExporting("");
     }
   }
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/15 px-4 py-3">
-        <p className="text-[11px] font-semibold text-foreground mb-0.5 flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          Evidence count
-        </p>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Count of evidence for this system and this corpus version.
-          A person still reviews the file before any external process.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1.5 min-w-[220px]">
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            AI system
-          </label>
-          <Select
-            value={systemId}
-            onValueChange={(value) => {
-              if (isLiveEntityId(value)) setPickedId(value);
-            }}
-          >
-            <SelectTrigger aria-label="AI system" className="h-9 text-xs">
-              <SelectValue placeholder="Select system">
-                {selectedName ?? "Select system"}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {liveSystems.map((s) => (
-                <SelectItem key={s.id} value={s.id} className="text-xs">
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <div className="cc-content readiness">
+      <div className="workspace-bar">
+        <SystemPicker systems={systems} value={id} onChange={next => {
+          setError(false);
+          window.history.replaceState(null, "", "/readiness?systemId=" + encodeURIComponent(next));
+        }}/>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Export readiness report">
+          {([["json", FileJson], ["pdf", FileText]] as const).map(([format, Icon]) =>
+            <button key={format} className="cc-btn" disabled={!data || !!exporting || report.isError}
+              onClick={() => download(format)}>
+              <Icon size={17}/>{exporting === format ? "Preparing…" : "Report " + format.toUpperCase()}
+            </button>
+          )}
         </div>
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-9 text-[11px]"
-            disabled={!systemId || exporting || isError}
-            onClick={() => handleExport("json")}
-          >
-            <FileDown className="w-3.5 h-3.5 mr-1.5" />
-            Export JSON
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-9 text-[11px]"
-            disabled={!systemId || exporting || isError}
-            onClick={() => handleExport("pdf")}
-          >
-            <FileDown className="w-3.5 h-3.5 mr-1.5" />
-            Export PDF
-          </Button>
-        </div>
-        {isFetching && (
-          <span className="text-[10px] text-muted-foreground pb-2">Refreshing…</span>
-        )}
       </div>
-
+      {error && <p role="alert">Could not export the readiness report. Try again.</p>}
+      {registry.isError || report.isError ? <p role="alert">Readiness unavailable. Refresh to try again.</p>
+        : registry.isPending || registry.isPlaceholderData || (id && !data) ? <p role="status">Loading readiness…</p>
+        : !id && <p>{picked ? "Choose an available system." : <Link className="underline" href="/systems">Register a system to see its readiness.</Link>}</p>}
+      {data && id && <>
+        <div className="readiness-layout">
+          <Score report={data}/>
+          <section className="cc-panel dimensions">
+            <h2>Score breakdown</h2>
+            {data.dimensions.map(d => (
+              <details key={d.code}>
+                <summary>
+                  <span>{d.label}</span>
+                  <span className="dimension-bar"><i style={{width:d.score + "%"}}/></span>
+                  <b>{d.score}%</b><ChevronDown size={16}/>
+                </summary>
+                <p>{d.summary}</p>
+                <p>Weighted contribution · {d.weightedPoints} of {d.weight} points</p>
+              </details>
+            ))}
+          </section>
+        </div>
+        <Gaps key={id} gaps={data.gaps} id={id}/>
+      </>}
+      {assessment.isError && <p role="alert">Evidence counts unavailable. Refresh to try again.</p>}
       {assessment.data && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Evidence count</CardTitle>
-            <CardDescription className="text-[10px] font-mono break-all">
-              Corpus version {assessment.data.corpusVersion}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-4">
-            <Count label="Satisfied" value={assessment.data.counts.satisfied} />
-            <Count label="Insufficient" value={assessment.data.counts.insufficient} />
-            <Count label="Missing" value={assessment.data.counts.missing} />
-            <Count label="Needs human review" value={assessment.data.counts.needsHumanReview} />
-            <Count label="Not applicable" value={assessment.data.counts.notApplicable} />
-            <Count label="Accepted exception" value={assessment.data.counts.acceptedException} />
-          </CardContent>
-        </Card>
+        <section className="cc-panel evidence-counts">
+          <h2>Evidence counts</h2>
+          <dl>
+            {Object.entries(assessment.data.counts).map(([key,count]) => (
+              <div key={key}><dt>{key.replace(/([A-Z])/g, " $1").toLowerCase()}</dt><dd>{count}</dd></div>
+            ))}
+          </dl>
+          <details><summary>Corpus version</summary><code>{assessment.data.corpusVersion}</code></details>
+        </section>
       )}
-
-      {data && (
-        <>
-          <div className="grid grid-cols-3 gap-4">
-            <Card className="col-span-1">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Readiness score</CardTitle>
-                <CardDescription className="text-[10px]">
-                  {selectedName ?? data.systemName}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center pb-6">
-                <ReadinessRing score={data.score} status={data.readinessStatus} size={120} />
-                <p className="text-[10px] text-muted-foreground text-center mt-3 max-w-[200px] leading-relaxed">
-                  Score is a file review aid only.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="col-span-2">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Dimension breakdown</CardTitle>
-                <CardDescription className="text-[10px]">
-                  Weighted dimensions sum to 100.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 pb-4">
-                {data.dimensions.map((dim) => (
-                  <div key={dim.code} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-medium truncate">
-                        {dim.label}
-                        <span className="text-muted-foreground font-normal ml-1">
-                          w{dim.weight}
-                        </span>
-                      </span>
-                      <span
-                        className={cn(
-                          "tabular-nums font-semibold shrink-0",
-                          dim.status === "PASS" && "text-emerald-700 dark:text-emerald-400",
-                          dim.status === "PARTIAL" && "text-amber-700 dark:text-amber-400",
-                          dim.status === "FAIL" && "text-red-700 dark:text-red-400"
-                        )}
-                      >
-                        {dim.score}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all",
-                          dim.status === "PASS" && "bg-emerald-500",
-                          dim.status === "PARTIAL" && "bg-amber-500",
-                          dim.status === "FAIL" && "bg-red-500"
-                        )}
-                        style={{ width: `${dim.score}%` }}
-                      />
-                    </div>
-                    <p className="text-[10px] text-muted-foreground">{dim.summary}</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Structured gaps</CardTitle>
-              <CardDescription className="text-[10px]">
-                Code · severity · message · remediation. CTAs open the relevant workspace.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-0 pb-0">
-              {data.gaps.length === 0 ? (
-                <p className="px-6 pb-6 text-xs text-muted-foreground">
-                  No structured gaps recorded. A person still reviews the file.
-                </p>
-              ) : (
-                <div className="divide-y divide-border">
-                  {data.gaps.map((gap) => (
-                    <div
-                      key={`${gap.code}-${gap.message}`}
-                      className="flex items-start justify-between gap-4 px-6 py-3"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <AlertTriangle
-                          className={cn(
-                            "w-3.5 h-3.5 mt-0.5 shrink-0",
-                            gap.severity === "CRITICAL" && "text-red-500",
-                            gap.severity === "HIGH" && "text-amber-500",
-                            (gap.severity === "MEDIUM" || gap.severity === "LOW") &&
-                              "text-muted-foreground"
-                          )}
-                        />
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                            <span className="text-[10px] font-mono font-semibold text-muted-foreground">
-                              {gap.code}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-[9px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5",
-                                gap.severity === "CRITICAL" &&
-                                  "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
-                                gap.severity === "HIGH" &&
-                                  "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-                                gap.severity === "MEDIUM" &&
-                                  "bg-muted text-muted-foreground",
-                                gap.severity === "LOW" && "bg-muted text-muted-foreground"
-                              )}
-                            >
-                              {gap.severity}
-                            </span>
-                          </div>
-                          <p className="text-xs font-medium leading-snug">{gap.message}</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">
-                            {gap.remediationHint}
-                          </p>
-                        </div>
-                      </div>
-                      <Link
-                        href={CTA_HREF[gap.dimension] ?? "/systems"}
-                        className="inline-flex h-7 shrink-0 items-center rounded-lg border border-border bg-background px-2.5 text-[10px] font-medium hover:bg-muted"
-                      >
-                        Open
-                        <ArrowRight className="w-3 h-3 ml-1" />
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-        </>
-      )}
-
-      <AuAdmCard />
+      <AuAdmCard/>
     </div>
   );
+}
+
+export default function ReadinessPage() {
+  return <Suspense fallback="Loading readiness…"><Readiness/></Suspense>;
 }

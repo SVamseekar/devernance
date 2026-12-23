@@ -1,5 +1,10 @@
 "use client";
 
+import { SectionNav } from "@/components/workspace-controls";
+
+import { useSearchParams } from "next/navigation";
+import { useExportSelection } from "@/components/dashboard-frame";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ApiStatusPill } from "@/components/api-status-pill";
+
 import { useSystems } from "@/hooks/use-systems";
 import { useEvidenceDocuments } from "@/hooks/use-evidence-documents";
 import { api, ApiError } from "@/lib/api";
@@ -52,10 +57,14 @@ export default function EvidencePage() {
 
   const liveSystems = systems.filter((system) => isLiveEntityId(system.id));
   const systemOptions = liveSystems.length > 0 ? liveSystems : systems;
-  const [pickedId, setPickedId] = useState("");
+  const requested = useSearchParams().get("systemId");
+  const [pickedId, setPickedId] = useState(requested ?? "");
   const selectedSystemId = systemOptions.some((system) => system.id === pickedId)
     ? pickedId
     : (systemOptions.find((system) => system.name === "Claims Triage AI")?.id ?? systemOptions[0]?.id ?? "");
+  useExportSelection(selectedSystemId);
+  const [view, setView] = useState<"documents" | "questions">("documents");
+  const [asked, setAsked] = useState("");
   const [question, setQuestion] = useState("");
   const [ragResponse, setRagResponse] = useState<EvidenceQueryResponse | null>(null);
   const [queryError, setQueryError] = useState<string | null>(null);
@@ -105,12 +114,15 @@ export default function EvidencePage() {
       return;
     }
     setPendingFile(file);
-    if (!docTitle) setDocTitle(file.name.replace(/\.[^/.]+$/, ""));
+    if (!docTitle || docTitle === pendingFile?.name.replace(/\.[^./]+$/, "")) setDocTitle(file.name.replace(/\.[^/.]+$/, ""));
   }
 
   async function handleQuery(e: React.SyntheticEvent) {
     e.preventDefault();
     setQuerying(true);
+    setAsked(question);
+    setRagResponse(null);
+    setQueryError(null);
     try {
       const res = await api.evidence.query(selectedSystemId, question);
       setRagResponse(res);
@@ -142,6 +154,8 @@ export default function EvidencePage() {
         });
       }
       setPendingFile(null);
+      setDocTitle("");
+      setDocSource("");
       setDocContent("");
       await qc.invalidateQueries({ queryKey: ["evidence-documents", selectedSystemId] });
       await qc.invalidateQueries({ queryKey: ["systems"] });
@@ -152,7 +166,7 @@ export default function EvidencePage() {
     }
   }
 
-  if (apiOnline && systemOptions.length === 0) {
+  if (systemOptions.length === 0) {
     return (
       <Card>
         <CardHeader>
@@ -169,29 +183,43 @@ export default function EvidencePage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Compliance Evidence RAG</CardTitle>
-            <CardDescription>Ask against policies, DPIAs, model cards, vendor docs, and EU control mappings.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleQuery} className="space-y-4">
-              <div className="space-y-1.5">
+    <div className="desk-surface">
+      <div className="evidence-tools">
+              <div className="evidence-picker">
                 <label className="text-xs font-medium text-muted-foreground">System</label>
-                <Select value={selectedSystemId} onValueChange={(v) => v && setPickedId(v)}>
+                <Select disabled={indexing || querying} value={selectedSystemId} onValueChange={v => {
+                  if (!v || v === selectedSystemId) return;
+                  setPickedId(v);
+                  setRagResponse(null);
+                  setQueryError(null);
+                  setPendingFile(null);
+                  setUploadError(null);
+                  setDocTitle("");
+                  setDocContent("");
+                  setDocSource("");
+                }}>
                   <SelectTrigger aria-label="System"><SelectValue>{selectedSystem?.name ?? "Select system"}</SelectValue></SelectTrigger>
                   <SelectContent>
                     {systemOptions.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
+        <SectionNav label="Evidence views" options={[["documents","Documents"],["questions","Ask a question"]]} value={view} onChange={setView}/>
+      </div>
+      <div hidden={view !== "questions"}>
+      <div className="work-pair">
+        <Card>
+          <CardHeader>
+            <CardTitle>Ask your documents</CardTitle>
+            <CardDescription>Ask about the indexed documents for this system.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleQuery} className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="rag-question" className="text-xs font-medium text-muted-foreground">Question</label>
                 <Textarea id="rag-question" rows={5} value={question} onChange={(e) => setQuestion(e.target.value)} />
               </div>
-              <Button type="submit" disabled={querying || !apiOnline} size="sm">
+              <Button type="submit" disabled={querying || !apiOnline || !question.trim()} size="sm">
                 {querying ? "Querying…" : "Ask with citations"}
               </Button>
               {queryError && <p role="alert" className="text-xs text-destructive">{queryError}</p>}
@@ -201,13 +229,13 @@ export default function EvidencePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Grounded Answer</CardTitle>
-            <CardDescription>Every answer includes confidence, source clauses, and reviewer action.</CardDescription>
+            <CardTitle>Answer and sources</CardTitle>
+            <CardDescription>Check each citation before using the answer in a review.</CardDescription>
           </CardHeader>
           <CardContent>
             {ragResponse ? (
               <div className="space-y-3">
-                <p className="text-xs text-muted-foreground">{question}</p>
+                <p className="text-xs text-muted-foreground">{asked}</p>
                 <p className="text-sm font-medium">{ragResponse.answer}</p>
                 {ragResponse.citations.map((c, i) => (
                   <div key={i} className="border-l-2 border-primary/40 pl-3 text-xs text-muted-foreground">
@@ -227,17 +255,19 @@ export default function EvidencePage() {
             ) : queryError ? (
               <p role="alert" className="text-sm text-destructive">{queryError}</p>
             ) : (
-              <p className="text-sm text-muted-foreground">Run a cited compliance query to see results here.</p>
+              <p className="text-sm text-muted-foreground">Your answer and matching passages will appear here.</p>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      </div>
+      <div hidden={view !== "documents"}>
+      <div className="work-pair">
         <Card>
           <CardHeader>
-            <CardTitle>Index Evidence</CardTitle>
-            <CardDescription>Drag and drop PDF/Word artifacts or upload extracted text.</CardDescription>
+            <CardTitle>Add evidence</CardTitle>
+            <CardDescription>Upload a file or enter the document text.</CardDescription>
           </CardHeader>
           <CardContent>
             {/* Drag and Drop Zone */}
@@ -258,14 +288,14 @@ export default function EvidencePage() {
               ) : (
                 <>
                   <UploadCloud className="w-6 h-6 text-muted-foreground/60 mb-2 group-hover:text-primary transition-colors shrink-0" />
-                  <p className="text-xs font-semibold text-foreground leading-none">Drag & Drop Compliance File</p>
+                  <p className="text-xs font-semibold text-foreground leading-none">Choose a file or drop it here</p>
                   <p className="text-[10px] text-muted-foreground mt-1.5 leading-normal max-w-64">
-                    Drop PDF, DOCX, TXT, or JSON. The server extracts the text. Files up to 25 MB.
+                    PDF, DOCX, TXT or JSON · Up to 25 MB
                   </p>
                 </>
               )}
               <input
-                type="file"
+                type="file" key={selectedSystemId + (pendingFile?.name ?? "")}
                 aria-label="Compliance file"
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => {
@@ -276,6 +306,7 @@ export default function EvidencePage() {
               />
             </div>
 
+            {pendingFile && <button className="text-primary mb-3" onClick={() => {setPendingFile(null); setDocTitle("");}}>Remove file</button>}
             <form onSubmit={handleIndex} className="space-y-4">
               <fieldset disabled={!apiOnline} className="space-y-4 disabled:opacity-60">
               <div className="space-y-1.5">
@@ -291,6 +322,7 @@ export default function EvidencePage() {
                 <label htmlFor="doc-title" className="text-xs font-medium text-muted-foreground">Title</label>
                 <input id="doc-title" className={INPUT} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
               </div>
+              {!pendingFile && <>
               <div className="space-y-1.5">
                 <label htmlFor="doc-source" className="text-xs font-medium text-muted-foreground">Source URI</label>
                 <input id="doc-source" className={INPUT} value={docSource} onChange={(e) => setDocSource(e.target.value)} />
@@ -299,6 +331,7 @@ export default function EvidencePage() {
                 <label htmlFor="doc-content" className="text-xs font-medium text-muted-foreground">Extracted text</label>
                 <Textarea id="doc-content" rows={4} value={docContent} onChange={(e) => setDocContent(e.target.value)} />
               </div>
+              </>}
               {uploadError && <p role="alert" className="text-xs text-destructive">{uploadError}</p>}
               <div className="flex items-center gap-3">
                 <Button
@@ -318,20 +351,20 @@ export default function EvidencePage() {
         <Card>
           <CardHeader className="flex-row items-start justify-between">
             <div>
-              <CardTitle>Indexed Documents</CardTitle>
+              <CardTitle>Indexed documents ({displayedDocuments.length})</CardTitle>
               <CardDescription>{selectedSystem?.name ?? "Selected system"}</CardDescription>
             </div>
-            <ApiStatusPill online={apiOnline} />
+
           </CardHeader>
           <CardContent>
             {displayedDocuments.length === 0 ? (
-              <div className="border border-dashed border-border rounded-xl min-h-32 flex items-center justify-center text-sm text-muted-foreground">
+              <div className="desk-empty">
                 No indexed documents.
               </div>
             ) : (
               <div className="space-y-2">
                 {(displayedDocuments as EvidenceDocument[]).map((doc) => (
-                  <div key={doc.id} className="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2.5">
+                  <div key={doc.id} className="document-row">
                     <div>
                       <p className="text-sm font-medium">{doc.title}</p>
                       <p className="text-xs text-muted-foreground mt-0.5" suppressHydrationWarning>
@@ -352,6 +385,7 @@ export default function EvidencePage() {
             )}
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

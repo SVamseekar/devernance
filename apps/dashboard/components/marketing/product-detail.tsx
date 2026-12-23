@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 
 import { MarketingPageShell } from "@/components/landing/marketing-page-shell";
 import {
@@ -59,7 +59,12 @@ export function ProductDetailPage({
     >
       <Band tone={tone} muted grid className={tone === "dark" ? "-mt-16 pt-16" : undefined}>
         <Container className="pt-10 pb-20 sm:pt-12 sm:pb-24">
-          {/* Storyboard 06–09: heading, then the product visual inside the first screen; actions follow it. */}
+          <nav className="product-nav" aria-label="Product pages">
+            {["Overview", "Evidence", "Evaluations", "Data contracts", "Release gate"].map((label, i) => {
+              const href = i ? "/product/" + label.toLowerCase().replace(" ", "-") : "/product";
+              return <Link key={href} aria-current={path === href ? "page" : undefined} href={href}>{label}</Link>;
+            })}
+          </nav>
           {aside ? (
             // Storyboard 09: heading and code on the left, the legend card on the right spanning both.
             <div className="grid gap-8 lg:grid-cols-[1.8fr_1fr]">
@@ -76,10 +81,10 @@ export function ProductDetailPage({
               <div className="flex">{aside}</div>
             </div>
           ) : (
-            <>
+            <div className="product-lead">
               <PageHeader tone={tone} eyebrow={eyebrow} title={title} description={description} />
-              <div className="mt-10">{visual}</div>
-            </>
+              {visual}
+            </div>
           )}
           <div className="mt-10 flex flex-wrap gap-3">
             <ButtonLink href={primary.href} variant="primary" arrow>
@@ -95,10 +100,9 @@ export function ProductDetailPage({
       <Band tone="light">
         <Container className="py-20 sm:py-24">
           <SectionHeading tone="light" title={pointsTitle} />
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="product-points">
             {points.map((p) => (
-              <li key={p.title} className="rounded-2xl border border-line bg-white p-6">
-                <CheckCircle2 className="h-6 w-6 text-pass" aria-hidden="true" />
+              <li key={p.title}>
                 <h3 className="mt-4 font-semibold text-ink">{p.title}</h3>
                 <p className="mt-2 text-sm text-ink-muted">{p.body}</p>
               </li>

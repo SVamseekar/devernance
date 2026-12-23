@@ -73,10 +73,11 @@ export default function ProductPage() {
     >
       <Band tone="light" muted>
         <Container className="pt-10 pb-20 sm:pt-12">
+          <div className="product-lead">
           <PageHeader
             tone="light"
             eyebrow="Product"
-            title="An end-to-end assurance platform for AI features."
+            title="See what’s ready to ship"
             description="Turn regulatory requirements into practical, auditable actions. Connect risk, evidence, evaluations, data contracts and approvals into a single release decision."
           >
             <div className="mt-8 flex flex-wrap gap-3">
@@ -89,8 +90,7 @@ export default function ProductPage() {
               </ButtonLink>
             </div>
           </PageHeader>
-          <div className="mt-12">
-            <DashboardMock />
+          <DashboardMock />
           </div>
           <div className="mt-14">
             <FeatureGrid />
@@ -106,7 +106,7 @@ export default function ProductPage() {
             title="Every signal a release decision needs."
             description="Evidence, evaluations, data contracts and release gates have their own pages. These are the pieces that connect them."
           />
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="product-points">
             {pillars.map((p) => (
               <article id={p.id} key={p.id} className="scroll-mt-28 rounded-2xl border border-line bg-white p-6 sm:p-8">
                 <IconTile icon={p.icon} className="bg-brand-soft text-brand" />

@@ -32,11 +32,11 @@ export default function ContactPage() {
           <PageHeader
             tone="light"
             eyebrow="Contact"
-            title="Write to the right inbox."
+            title="Contact Devernance"
             description="Every address below reaches a person. We reply on business days."
             className="max-w-5xl"
           />
-          <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="directory">
             {contactDirectory.map(({ key, label, description: what }) => (
               <div key={key} className="rounded-xl border border-line bg-white p-5">
                 <dt className="text-sm font-semibold text-ink">{label}</dt>

@@ -1,5 +1,7 @@
 "use client";
 
+import { StepPath } from "@/components/workspace-controls";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -34,8 +36,8 @@ export function OnboardingWizard() {
   const [system, setSystem] = useState<{ id: string; riskClass: RiskClass } | null>(null);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <p className="text-xs text-muted-foreground">Step {step} of 3</p>
+    <div className="setup-flow">
+      <StepPath labels={["Register", "Review", "Connect CI"]} step={step}/>
       {step === 1 && (
         <RegisterStep
           onRegistered={(created) => {
@@ -78,7 +80,7 @@ function RegisterStep({ onRegistered }: { onRegistered: (s: { id: string; riskCl
     <Card>
       <CardHeader>
         <CardTitle>Register your first AI system</CardTitle>
-        <CardDescription>Four answers give a suggested risk class. You confirm it; nothing is decided for you.</CardDescription>
+        <CardDescription>Answer four questions, then review the suggested risk class before you register.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -221,7 +223,7 @@ function AppliesStep({ system, onNext }: { system: { id: string; riskClass: Risk
 
         <div className="flex items-center justify-between border-t border-border pt-4">
           <SkipLink />
-          <Button onClick={onNext}>Next: gate your pipeline</Button>
+          <Button onClick={onNext}>Next · Connect CI</Button>
         </div>
       </CardContent>
     </Card>
@@ -280,7 +282,7 @@ function GateStep({ systemId }: { systemId: string }) {
             <p className="text-muted-foreground">Store it as the repository secret ASSURANCE_API_KEY.</p>
           </div>
         )}
-        <pre className="overflow-x-auto rounded-lg bg-muted px-3 py-3 text-xs">{releaseGateWorkflow(systemId, siteConfig.appUrl)}</pre>
+        <pre tabIndex={0} aria-label="Release gate workflow" className="overflow-x-auto rounded-lg bg-muted px-3 py-3 text-xs">{releaseGateWorkflow(systemId, siteConfig.appUrl)}</pre>
         <PlanUpgradeOffer />
         <div className="flex items-center justify-between border-t border-border pt-4">
           <SkipLink />

@@ -60,7 +60,7 @@ export function CodeTabs({ tabs, status, compact }: { tabs: CodeTab[]; status?: 
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#070d22] shadow-2xl shadow-black/40">
+    <div className="overflow-hidden rounded-xl border border-white/15 bg-[#070d22]">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pr-2">
         <div role="tablist" aria-label="Code samples" className="flex min-w-0 overflow-x-auto">
           {tabs.map((t, i) => (
@@ -88,7 +88,7 @@ export function CodeTabs({ tabs, status, compact }: { tabs: CodeTab[]; status?: 
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-white/10 px-2.5 text-xs text-on-dark-muted hover:text-white"
+          className="inline-flex h-10 min-w-10 justify-center shrink-0 items-center gap-1.5 rounded-md border border-white/10 px-2.5 text-xs text-on-dark-muted hover:text-white"
           aria-label={copied ? "Copied" : "Copy code"}
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -99,11 +99,11 @@ export function CodeTabs({ tabs, status, compact }: { tabs: CodeTab[]; status?: 
         {tab.filename && !compact ? (
           <p className="border-b border-white/5 px-5 py-2 font-mono text-xs text-on-dark-muted">{tab.filename}</p>
         ) : null}
-        <pre className={cn("overflow-x-auto font-mono text-[13px]", compact ? "px-4 py-4 leading-[1.4rem]" : "p-5 leading-6")} tabIndex={0}>
+        <pre className={cn("overflow-x-auto font-mono text-[14px]", compact ? "px-4 py-4 leading-[1.4rem]" : "p-5 leading-6")} tabIndex={0}>
           <code>
             {tab.code.split("\n").map((line, i) => (
               <span key={i} className="block">
-                <span aria-hidden="true" className={cn("inline-block w-5 text-right text-white/45 select-none", compact ? "mr-4" : "mr-5")}>{i + 1}</span>
+                <span aria-hidden="true" className={cn("inline-block w-5 text-right text-white/65 select-none", compact ? "mr-4" : "mr-5")}>{i + 1}</span>
                 <Line text={line} />
               </span>
             ))}

@@ -18,7 +18,6 @@ import {
   GitPullRequestArrow,
   LayoutDashboard,
   Layers,
-  Lock,
   Network,
   Search,
   ShieldAlert,
@@ -33,10 +32,6 @@ import { CheckDot } from "@/components/marketing/primitives";
 import { cn } from "@/lib/utils";
 
 
-/**
- * Display frame for product mock-ups: a near-square, thin-bezel monitor with a browser bar (route included)
- * and an aluminium stand. Reads as "a computer showing the app", not a box on the page.
- */
 export function ProductFrame({
   label,
   path,
@@ -49,44 +44,9 @@ export function ProductFrame({
   className?: string;
 }) {
   return (
-    <figure aria-label={label} className={cn("relative mx-auto w-full max-w-[52rem]", className)}>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-16 -top-10 bottom-10 rounded-[4rem] bg-[radial-gradient(ellipse_at_50%_45%,rgb(79_99_255/0.4),transparent_70%)] blur-3xl"
-      />
-      {/* Display: metallic rim around a thin black bezel. */}
-      <div className="relative rounded-[1.6rem] bg-gradient-to-b from-[#e8ebf2] via-[#c3c9d6] to-[#9aa2b4] p-[3px] shadow-[0_40px_90px_-30px_rgb(5_10_28/0.6)] sm:rounded-[2rem]">
-        <div className="rounded-[1.45rem] bg-[#05070f] p-2 sm:rounded-[1.8rem] sm:p-3">
-          {/* Every product screen uses the same 4:3 screen, so all frames on the site have one shape. */}
-          <div className="relative flex flex-col overflow-hidden rounded-[1rem] bg-white sm:aspect-[4/3] sm:rounded-[1.2rem]">
-            <div className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-mist/80 px-4 backdrop-blur">
-              <span className="flex gap-1.5" aria-hidden="true">
-                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              </span>
-              <span className="mx-auto hidden min-w-0 max-w-sm flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-1 font-mono text-[11px] text-ink-muted shadow-sm ring-1 ring-line sm:flex">
-                <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate">{path}</span>
-              </span>
-              <span className="ml-auto rounded-full bg-review-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-review sm:ml-0">
-                Sample data
-              </span>
-            </div>
-            <div className="flex min-h-0 flex-1 flex-col [&>*]:flex-1">{children}</div>
-            {/* Soft glass reflection across the screen. */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.18)_0%,transparent_35%)]"
-            />
-          </div>
-        </div>
-      </div>
-      {/* Stand: tapered neck and a flat foot. */}
-      <div aria-hidden="true" className="relative mx-auto flex flex-col items-center">
-        <div className="h-10 w-[22%] bg-gradient-to-b from-[#8f97aa] via-[#c9cfdc] to-[#dfe3ec] [clip-path:polygon(8%_0,92%_0,100%_100%,0_100%)] sm:h-14" />
-        <div className="h-2.5 w-[34%] rounded-full bg-gradient-to-b from-[#e9ecf3] to-[#a7aebf] shadow-[0_12px_24px_-8px_rgb(5_10_28/0.45)]" />
-      </div>
+    <figure aria-label={label} className={cn("product-preview", className)}>
+      <figcaption><span>Product example</span><span>{path.split("/")[1]}</span></figcaption>
+      {children}
     </figure>
   );
 }
@@ -140,7 +100,7 @@ export function ReadinessPanel({ className }: { className?: string }) {
             <p className="text-[11px] text-on-dark-muted">AI system</p>
             <p className="text-sm font-semibold text-white">Claims Triage AI</p>
           </div>
-          <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-dark-muted">
+          <span className="ml-auto text-xs font-semibold uppercase tracking-wide text-on-dark-muted">
             Sample data
           </span>
         </div>
@@ -203,7 +163,7 @@ export function DashboardMock() {
                 key={item.label}
                 className={cn(
                   "flex items-center gap-2 rounded-md px-2 py-1.5 text-xs",
-                  item.active ? "bg-brand-soft font-semibold text-brand" : "text-ink-muted",
+                  item.active ? "font-semibold text-brand underline underline-offset-4" : "text-ink-muted",
                 )}
               >
                 <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -216,7 +176,7 @@ export function DashboardMock() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-lg font-bold text-ink">Claims Triage AI</p>
-              <span className="mt-1 inline-flex rounded-full bg-blocked-soft px-2 py-0.5 text-[11px] font-semibold text-blocked">
+              <span className="mt-1 inline-flex text-xs font-semibold text-blocked">
                 High risk
               </span>
             </div>
@@ -288,14 +248,14 @@ const evidenceRows = [
 export function EvidenceTableMock() {
   return (
     <ProductFrame label="Evidence library for a sample AI system" path="/evidence">
-      <div className="grid md:grid-cols-[11rem_minmax(0,1fr)]">
-        <aside className="hidden border-r border-line bg-mist/60 p-4 md:block">
+      <div className="evidence-preview grid">
+        <aside className="hidden border-r border-line bg-mist/60 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-ink">
             <DevernanceMark className="h-5 w-5" /> Evidence
           </p>
           <ul className="mt-4 space-y-1 text-xs text-ink-muted">
             {["All documents", "Model cards", "DPIAs", "Data contracts", "Policies", "Vendor documentation"].map((item, i) => (
-              <li key={item} className={cn("rounded-md px-2 py-1.5", i === 0 && "bg-brand-soft font-semibold text-brand")}>
+              <li key={item} className={cn("rounded-md px-2 py-1.5", i === 0 && "font-semibold text-brand underline underline-offset-4")}>
                 {item}
               </li>
             ))}
@@ -303,16 +263,16 @@ export function EvidenceTableMock() {
         </aside>
         <div className="flex min-w-0 flex-col p-4 sm:p-5">
           <div className="flex gap-3">
-            <div className="flex h-10 flex-1 items-center gap-2 rounded-lg border border-line px-3 text-xs text-ink-muted">
+            <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line px-3 text-xs text-ink-muted">
               <Search className="h-4 w-4" aria-hidden="true" />
-              Search documents, controls, or ask a question…
+              <span className="truncate">Search documents, controls, or ask a question…</span>
             </div>
             <span className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-xs font-semibold text-white">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload
             </span>
           </div>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[30rem] text-left text-xs">
+          <div role="region" aria-label="Sample evidence documents" tabIndex={0} className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-xs">
               <thead className="text-ink-muted">
                 <tr className="border-b border-line">
                   <th className="py-2 font-medium">Name</th>
@@ -338,8 +298,8 @@ export function EvidenceTableMock() {
                     <td className="py-2.5">
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                          row.status === "Indexed" ? "bg-pass-soft text-pass" : "bg-review-soft text-review",
+                          "text-xs font-medium",
+                          row.status === "Indexed" ? "text-pass" : "text-review",
                         )}
                       >
                         {row.status}
@@ -465,10 +425,10 @@ export function EvalRunMock() {
 }
 
 const contractChecks = [
-  { what: "Schema check: 1 breaking change on customer_id", when: "5 min ago", dot: "bg-blocked" },
-  { what: "Distribution check: drift 0.4%, within the contract limit", when: "5 min ago", dot: "bg-pass" },
-  { what: "Distribution check: drift 0.3%, within the contract limit", when: "Yesterday", dot: "bg-pass" },
-  { what: "Schema check: no changes", when: "Yesterday", dot: "bg-pass" },
+  { what: "Schema check: 1 breaking change on customer_id", when: "5 min ago" },
+  { what: "Distribution check: drift 0.4%, within the contract limit", when: "5 min ago" },
+  { what: "Distribution check: drift 0.3%, within the contract limit", when: "Yesterday" },
+  { what: "Schema check: no changes", when: "Yesterday" },
 ] as const;
 
 /** Storyboard frame 08. */
@@ -510,15 +470,14 @@ export function ContractHealthMock() {
           </div>
         </dl>
       </div>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-blocked/30 bg-blocked-soft p-4">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blocked text-white">
+      <div className="flex flex-wrap items-center gap-3 border-y border-line py-4">
+        <span className="flex h-9 w-9 items-center justify-center text-blocked">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-blocked">1 open breach blocks release</p>
-          <p className="truncate font-mono text-xs text-ink-muted">customer_id: type changed (string → integer)</p>
+          <p className="font-mono text-xs text-ink-muted">customer_id: type changed (string → integer)</p>
         </div>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-blocked">BLOCKED</span>
         <span className="hidden sm:inline-flex">
           <MockButton>View details</MockButton>
         </span>
@@ -528,7 +487,6 @@ export function ContractHealthMock() {
         <ol className="mt-3 divide-y divide-line text-xs">
           {contractChecks.map((c) => (
             <li key={c.what} className="flex items-center gap-3 py-2.5">
-              <span className={cn("h-2 w-2 shrink-0 rounded-full", c.dot)} aria-hidden="true" />
               <span className="flex-1 text-ink/85">{c.what}</span>
               <span className="text-ink-muted">{c.when}</span>
             </li>

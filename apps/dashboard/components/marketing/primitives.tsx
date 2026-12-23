@@ -31,7 +31,7 @@ export function Band({
     <section
       {...rest}
       className={cn(
-        "relative overflow-hidden",
+        "relative overflow-clip",
         tone === "dark" ? "bg-navy-950 text-white" : muted ? "bg-mist text-ink" : "bg-white text-ink",
         className,
       )}
@@ -51,10 +51,8 @@ export function Eyebrow({ tone, children }: { tone: Tone; children: ReactNode })
   return (
     <p
       className={cn(
-        "inline-block rounded-full px-3 py-1 text-[11px] leading-5 font-semibold uppercase tracking-[0.08em]",
-        tone === "dark"
-          ? "border border-white/10 bg-white/5 text-[#c9d1ff]"
-          : "border border-brand/20 bg-brand-soft text-brand",
+        "section-name",
+        tone === "dark" ? "text-periwinkle" : "text-brand",
       )}
     >
       {children}
@@ -63,11 +61,11 @@ export function Eyebrow({ tone, children }: { tone: Tone; children: ReactNode })
 }
 
 const buttonBase =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
+  "site-action inline-flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
 
 export const mkButton = {
   /** Electric blue on light surfaces. */
-  primary: cn(buttonBase, "bg-brand text-white hover:bg-brand-hover focus-visible:ring-brand"),
+  primary: cn(buttonBase, "action-primary bg-brand text-white hover:bg-brand-hover focus-visible:ring-brand"),
   /** Periwinkle on dark surfaces (design board item 1). */
   primaryOnDark: cn(
     buttonBase,
@@ -76,7 +74,7 @@ export const mkButton = {
   /** Outlined on dark surfaces. */
   outlineOnDark: cn(
     buttonBase,
-    "border border-white/20 bg-white/[0.03] text-white hover:bg-white/10 focus-visible:ring-white/60 focus-visible:ring-offset-navy-950",
+    "action-glass border border-white/20 bg-white/[0.03] text-white hover:bg-white/10 focus-visible:ring-white/60 focus-visible:ring-offset-navy-950",
   ),
   /** Solid navy, the board's "secondary CTA". */
   secondary: cn(buttonBase, "bg-navy-900 text-white hover:bg-navy-800 focus-visible:ring-navy-700"),
@@ -181,7 +179,7 @@ export function Breadcrumbs({ crumbs, tone }: { crumbs: Crumb[]; tone: Tone }) {
   );
 }
 
-/** Design board item 15: eyebrow pill, bold headline, supporting copy. */
+/** Shared introduction for marketing and reference pages. */
 export function PageHeader({
   tone,
   eyebrow,
@@ -200,7 +198,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("max-w-3xl", className)}>
+    <div className={cn("page-intro max-w-3xl", className)}>
       {crumbs?.length ? (
         <div className="mb-6">
           <Breadcrumbs crumbs={crumbs} tone={tone} />
@@ -239,7 +237,7 @@ export function SectionHeading({
   align?: "left" | "center";
 }) {
   return (
-    <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
+    <div className={cn("section-intro max-w-2xl", align === "center" && "mx-auto text-center")}>
       {eyebrow ? <Eyebrow tone={tone}>{eyebrow}</Eyebrow> : null}
       <h2
         className={cn(
@@ -260,26 +258,22 @@ export function SectionHeading({
 
 export type Decision = "PASS" | "REVIEW" | "BLOCKED";
 
-const decisionStyle: Record<Decision, { tile: string; text: string; icon: ReactNode }> = {
+const decisionStyle: Record<Decision, { text: string; icon: ReactNode }> = {
   PASS: {
-    tile: "border-pass/25 bg-pass-soft",
     text: "text-pass",
     icon: <CheckCircle2 className="h-8 w-8 shrink-0 text-pass" aria-hidden="true" />,
   },
   REVIEW: {
-    tile: "border-review/25 bg-review-soft",
     text: "text-review",
     icon: <ShieldAlert className="h-8 w-8 shrink-0 text-review" aria-hidden="true" />,
   },
   BLOCKED: {
-    tile: "border-blocked/25 bg-blocked-soft",
     text: "text-blocked",
     icon: <OctagonX className="h-8 w-8 shrink-0 text-blocked" aria-hidden="true" />,
   },
 };
 
-/** Design board item 10. */
-export function DecisionTile({
+export function DecisionRow({
   decision,
   detail,
   meta,
@@ -292,13 +286,13 @@ export function DecisionTile({
 }) {
   const style = decisionStyle[decision];
   return (
-    <div className={cn("flex items-start gap-3 rounded-xl border p-4", style.tile, className)}>
-      {style.icon}
-      <div>
-        <p className={cn("text-lg font-bold tracking-tight", style.text)}>{decision}</p>
-        {meta ? <p className="text-xs font-medium text-ink-muted">{meta}</p> : null}
-        <p className="mt-1 text-sm text-ink-muted">{detail}</p>
-      </div>
+    <div className={cn("grid items-center gap-2 py-6 sm:grid-cols-[12rem_8rem_1fr]", className)}>
+      <p className={cn("flex items-center gap-3 text-lg font-semibold", style.text)}>
+        {style.icon}
+        {decision}
+      </p>
+      <p className="font-mono text-sm text-ink-muted">{meta}</p>
+      <p className="max-w-prose text-[17px] text-ink">{detail}</p>
     </div>
   );
 }

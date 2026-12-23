@@ -36,7 +36,7 @@ export default function WhoItsForPage() {
           <PageHeader
             tone="light"
             eyebrow="Use cases"
-            title="Built for the teams that ship and assure AI."
+            title="Who reviews an AI release?"
             description="Different teams, one shared source of truth."
             className="max-w-5xl"
           />

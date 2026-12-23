@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -8,62 +8,45 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   description?: string;
+  step?: string | number;
   children: React.ReactNode;
 }
 
-export function Modal({ isOpen, onClose, title, description, children }: ModalProps) {
-  const overlayRef = useRef<HTMLDivElement>(null);
-
-  // Close on Escape key
+/** The browser owns focus containment, Escape, and restoring focus to the opener. */
+export function Modal({ isOpen, onClose, title, description, step, children }: ModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+    const element = dialog.current;
+    if (!element || !isOpen) return;
+    element.showModal();
+    return () => element.close();
+  }, [isOpen]);
+  useEffect(() => {
+    if (step !== undefined && isOpen) {
+      body.current?.scrollTo(0, 0);
+      body.current?.focus({ preventScroll: true });
     }
-    if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen, step]);
 
   if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        ref={overlayRef}
-        onClick={(e) => {
-          if (e.target === overlayRef.current) onClose();
-        }}
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity duration-300 animate-[fade-in_0.2s_ease-out]"
-      />
-
-      {/* Modal Dialog Content Panel */}
-      <div className="relative w-full max-w-xl bg-card border border-border rounded-xl shadow-2xl flex flex-col z-10 animate-[scale-up_0.2s_ease-out] overflow-hidden max-h-[90vh]">
-        {/* Header */}
-        <div className="flex items-start justify-between px-6 py-5 border-b border-border flex-shrink-0">
-          <div>
-            <h2 className="text-base font-semibold text-foreground tracking-tight">{title}</h2>
-            {description && <p className="text-xs text-muted-foreground mt-1 leading-normal">{description}</p>}
+    <dialog ref={dialog} aria-labelledby={titleId} className="dashboard-dialog m-auto bg-card text-card-foreground"
+      onCancel={event => {event.preventDefault(); onClose();}}
+      onClick={event => {if (event.target === event.currentTarget) onClose();}}>
+      <div className="flex flex-col max-h-[92dvh]">
+        <header className="flex justify-between items-start gap-4 px-5 py-4 border-b">
+          <div className="min-w-0">
+            <h2 id={titleId}>{title}</h2>
+            {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="Close dialog" className="grid place-items-center shrink-0 w-10 rounded-lg hover:bg-muted">
+            <X size={19}/>
           </button>
-        </div>
-
-        {/* Content Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
-          {children}
-        </div>
+        </header>
+        <div ref={body} tabIndex={-1} className="overflow-y-auto px-5 py-5 focus:outline-none">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }

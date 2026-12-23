@@ -35,7 +35,7 @@ export default function BlogPage() {
           <PageHeader
             tone="light"
             eyebrow="Resources"
-            title="Insights, guides and updates."
+            title="Field notes on AI governance"
             description="Practical guidance on the EU AI Act, AI assurance and real-world implementation."
           />
           <div className="mt-10">

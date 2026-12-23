@@ -1,5 +1,8 @@
 "use client";
 
+import { FilterField } from "@/components/workspace-controls";
+
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { api } from "@/lib/api";
@@ -12,7 +15,7 @@ import { useDashboard } from "@/context/dashboard-context";
 import type { PublicClaimsArtifacts, PublicClaimsTeaser } from "@/lib/public-claims";
 import type { RiskClass } from "@/lib/types";
 import { normaliseDecision } from "@/lib/utils";
-import { Download, ExternalLink, ShieldAlert } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 
 function downloadText(filename: string, contents: string, type: string) {
   const blob = new Blob([contents], { type });
@@ -133,24 +136,29 @@ function TeaserCard({ teaser }: { teaser: PublicClaimsTeaser }) {
 }
 
 export default function PublicClaimsPage() {
+  const [search, setSearch] = useState("");
   const query = useQuery({
     queryKey: ["public-claims"],
     queryFn: api.publicClaims.list,
   });
 
+  const matches = (query.data?.systems ?? []).filter(entry =>
+    [entry.legalName, entry.systemName, entry.sector, entry.hq].join(" ").toLowerCase().includes(search.trim().toLowerCase())
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/15 px-4 py-3 space-y-2">
-        <p className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
-          <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
-          Public-claims teasers — not customers
-        </p>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+    <div className="desk-surface">
+      <div className="desk-tools">
+        <FilterField label="Search companies, systems or sectors" value={search} onChange={setSearch}/>
+        <span>{matches.length} systems</span>
+      </div>
+      <p className="desk-note">
           {query.data?.disclaimer ??
-            "Named organisations are reconstructed from public pages only. Not a legal finding, not an accusation, not a notified-body assessment."}
+            "The organisations shown are not customers. These examples use only public sources. Not a legal finding, not an accusation, not a notified-body assessment."}
         </p>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Evgraph is a library. From each pack:{" "}
+      <details className="desk-note">
+        <summary>Source details and Evgraph commands</summary>
+        <p>
           <code className="text-[10px]">{query.data?.howtoPromotion}</code>
           {query.data?.howtoDataset ? (
             <>
@@ -166,7 +174,7 @@ export default function PublicClaimsPage() {
             Registry
           </Link>
         </p>
-      </div>
+      </details>
 
       {query.isError && (
         <p className="text-xs text-red-700">
@@ -174,11 +182,10 @@ export default function PublicClaimsPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {(query.data?.systems ?? []).map((teaser) => (
+      {query.isSuccess && !matches.length && <p className="desk-note">No matching systems.</p>}
+      {matches.map((teaser) => (
           <TeaserCard key={teaser.slug} teaser={teaser} />
         ))}
-      </div>
     </div>
   );
 }

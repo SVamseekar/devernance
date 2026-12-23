@@ -24,7 +24,7 @@ export function DangerZoneCard() {
   if (me.data?.role !== "ADMIN" || me.data.demo) return null;
 
   return (
-    <Card>
+    <Card id="data">
       <CardHeader>
         <CardTitle>Export and delete</CardTitle>
         <CardDescription>

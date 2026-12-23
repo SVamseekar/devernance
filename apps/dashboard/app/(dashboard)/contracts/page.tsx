@@ -1,5 +1,10 @@
 "use client";
 
+import { SectionNav } from "@/components/workspace-controls";
+
+import { useSearchParams } from "next/navigation";
+import { useExportSelection } from "@/components/dashboard-frame";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ContractCard } from "@/components/contract-card";
 import { LineageGraph } from "@/components/lineage-graph";
@@ -23,7 +28,11 @@ export default function ContractsPage() {
   const { data: contracts = allowMockFallback() ? MOCK_CONTRACTS : [] } = useContracts();
   const qc = useQueryClient();
   const liveSystems = systems.filter((s) => isLiveEntityId(s.id));
-  const [systemId, setSystemId] = useState("");
+  const requested = useSearchParams().get("systemId");
+  const [picked, setSystemId] = useState(requested ?? "");
+  const systemId = liveSystems.find(s => s.id === picked)?.id ?? "";
+  useExportSelection(systemId || liveSystems[0]?.id || "");
+  const [view, setView] = useState<"contracts" | "lineage">("contracts");
   const [name, setName] = useState("");
   const [owner, setOwner] = useState("");
   const [version, setVersion] = useState("");
@@ -72,21 +81,20 @@ export default function ContractsPage() {
   const allDriftEvents: DriftEvent[] = driftQueries.flatMap((q) => q.data ?? []);
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">
-        Article 72 stand-in until 2 Sep 2027: contract drift. The Commission template is not included.
-      </p>
+    <div className="desk-surface">
+      <SectionNav label="Contract views" options={[["contracts","Contracts"],["lineage","Data lineage"]]} value={view} onChange={setView}/>
+      <div hidden={view !== "contracts"}>
+      <div className="work-pair">
       {liveSystems.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Register a data contract</CardTitle>
             <CardDescription>
-              The schema and quality checks run in your pipeline. It reports drift to the contract; a breach blocks
-              the release until compliance resolves it with a note.
+              Your pipeline reports changes here. An open breach blocks release.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleCreate} className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleCreate} className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label htmlFor="contract-system" className="text-xs font-medium text-muted-foreground">AI system</label>
                 <select id="contract-system" className={INPUT} value={systemId || liveSystems[0]?.id}
@@ -104,7 +112,7 @@ export default function ContractsPage() {
                 <input id="contract-owner" required className={INPUT} value={owner} onChange={(e) => setOwner(e.target.value)}
                   placeholder="Data Platform" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="contract-version" className="text-xs font-medium text-muted-foreground">Version</label>
                   <input id="contract-version" required className={INPUT} value={version}
@@ -116,8 +124,8 @@ export default function ContractsPage() {
                     onChange={(e) => setCoverage(Number(e.target.value))} />
                 </div>
               </div>
-              {formError && <p role="alert" className="col-span-2 text-xs text-destructive">{formError}</p>}
-              <div className="col-span-2">
+              {formError && <p role="alert" className="sm:col-span-2 text-xs text-destructive">{formError}</p>}
+              <div className="sm:col-span-2">
                 <Button type="submit" disabled={saving}>{saving ? "Registering…" : "Register contract"}</Button>
               </div>
             </form>
@@ -125,7 +133,9 @@ export default function ContractsPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <section className="contract-list">
+        <h2>Monitored contracts ({contracts.length})</h2>
+        {!contracts.length && <p className="desk-note">No contracts registered.</p>}
         {contracts.map((contract) => {
           const events = allDriftEvents.filter((e) => e.contractId === contract.id);
           return (
@@ -137,19 +147,21 @@ export default function ContractsPage() {
             />
           );
         })}
+      </section>
       </div>
-
-      <Card>
+      </div>
+      {view === "lineage" && <Card>
         <CardHeader>
-          <CardTitle>Data Lineage</CardTitle>
+          <CardTitle>Data lineage</CardTitle>
           <CardDescription>
-            Data sources → contracts → AI systems. Animated edges indicate active drift.
+            Data sources → contracts → AI systems. Each path links a contract owner to the system using its data.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <LineageGraph systems={systems} contracts={contracts} />
         </CardContent>
-      </Card>
+      </Card>}
+      <p className="desk-note">Contract drift is an interim Article 72 measure until 2 Sep 2027. The Commission template is not included.</p>
     </div>
   );
 }
